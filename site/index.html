@@ -82,6 +82,7 @@
               </div>
               <div class="summary">
                 <span id="count" aria-live="polite"></span>
+                <button class="quiet" id="add-title" data-zh="补标题">Add title</button>
                 <button class="quiet" id="all"></button>
               </div>
               <ol id="preview"></ol>
@@ -101,8 +102,8 @@
       <div>
         <h2 data-zh="安装到 Chrome">Install in Chrome</h2>
         <p data-zh="目前提供本地安装，扩展面板为简体中文。">Install from source. The extension panel is currently in Simplified Chinese.</p>
-        <a class="btn primary" href="https://github.com/jiahengsg/chrome-reading-clipper/archive/refs/heads/main.zip">
-          <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载源码 ZIP">Download ZIP</span>
+        <a class="btn primary" href="https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip">
+          <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载 ZIP">Download ZIP</span>
         </a>
       </div>
       <ol class="steps">
@@ -117,6 +118,10 @@
     <section class="info" id="faq">
       <h2 data-zh="常见问题">Questions</h2>
       <div class="questions">
+        <details>
+          <summary data-zh="只摘了几句话，怎么保留章节标题？">How can I keep the section headings?</summary>
+          <p data-zh="选好正文后点「补标题」，摘读会把所属的文章标题和各级小标题排在摘录前面。你可以在预览里删掉多余的标题。复制时，标题层级用 #、## 等标记，代码块保留换行和缩进。">Pick a passage and click 补标题 (Add headings). Reading Clipper adds the article and section headings that lead to it. Remove any you don’t need in Preview. The copied Markdown uses # and ## for heading levels and keeps line breaks and indentation in code blocks.</p>
+        </details>
         <details>
           <summary data-zh="能只选一句话吗？">Can I clip just one sentence?</summary>
           <p data-zh="可以。先划选文字再打开插件，或者在已选段落里划出想要的那句话。点「预览」就能检查顺序、链接和代码格式。">Yes. Highlight a sentence before opening the extension, or drag across a selected paragraph to keep just those words. Preview your selection to check the order, links, and code formatting.</p>

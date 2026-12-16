@@ -11,6 +11,8 @@
     ".site-header", ".site-nav", ".navbar", ".breadcrumb", ".breadcrumbs",
     ".navheader", ".navfooter", ".pg-shout-box", "#docComments", ".votelinks", ".votearrow",
     ".ad", ".ads", ".advert", ".advertisement", ".adsbygoogle", "[data-ad-slot]",
+    ".ad-container", ".ad-wrapper", ".ad-unit", "[data-ad-unit]", "[data-ad-client]",
+    ".sponsored-content", ".sponsored-links", '[aria-label="Advertisement" i]', '[aria-label="广告"]',
     ".share-buttons", ".social-share", ".sr-only", ".ha-sr-only", ".visually-hidden", ".MathJax_Preview"
   ].join(",");
   const manual = [
@@ -84,15 +86,17 @@
       `![${label}](${destination(src)})`;
   }
 
+  function textValue(node, range) {
+    if (!range) return node.data;
+    const start = node === range.startContainer ? range.startOffset : 0;
+    const end = node === range.endContainer ? range.endOffset : node.length;
+    return node.data.slice(start, end);
+  }
+
   // Read original text nodes so indentation survives syntax highlighting.
-  // A Range can start or end in the middle of any of these nodes.
   function literal(node, range, images) {
     if (range && !range.intersectsNode(node)) return "";
-    if (node.nodeType === 3) {
-      const start = node === range?.startContainer ? range.startOffset : 0;
-      const end = node === range?.endContainer ? range.endOffset : node.length;
-      return node.data.slice(start, end);
-    }
+    if (node.nodeType === 3) return textValue(node, range);
     if (node.localName === "br") return "\n";
     if (range && node.localName === "img") return picture(node, images);
     let result = "";
@@ -113,8 +117,13 @@
   function fromRange(range, images = []) {
     if (!range || range.collapsed) return "";
     const root = range.commonAncestorContainer;
-    if (hiddenBranch(root.nodeType === 1 ? root : root.parentElement)) return "";
-    return literal(root, range, images);
+    const el = root.nodeType === 1 ? root : root.parentElement;
+    if (hiddenBranch(el)) return "";
+    // A selection inside a highlighted span still belongs to the enclosing pre.
+    const wrapper = el?.closest("pre") || el?.closest(heading + ",code");
+    if (wrapper) return render(wrapper, images, range);
+    if (root.nodeType === 3) return literal(root, range, images);
+    return (el ? render(el, images, range) : contents(root, images, undefined, range)).trim();
   }
 
   // KaTeX and MathJax can include both accessible MathML and visual glyphs.
@@ -138,24 +147,30 @@
     return el.getAttribute("aria-label") || literal(el).trim();
   }
 
-  function code(el) {
-    const value = literal(el);
+  function code(el, images, range) {
+    const value = literal(el, range, images);
     if (!value.trim()) return "";
     const inline = el.localName === "code";
     let width = inline ? 1 : 3;
     for (const run of value.matchAll(/`+/g)) width = Math.max(width, run[0].length + 1);
     const fence = "`".repeat(width);
-    if (!inline) return fence + "\n" + value + (value.endsWith("\n") ? "" : "\n") + fence;
+    if (!inline) {
+      // Only use explicit language hints, never infer a language from the code.
+      const classes = [el.className, el.querySelector("code")?.className].join(" ");
+      const language = classes.match(/(?:^|\s)(?:language|lang)-([\w+#.-]+)(?=\s|$)/i)?.[1] || "";
+      return fence + language + "\n" + value + (value.endsWith("\n") ? "" : "\n") + fence;
+    }
     const pad = /^`|`$/.test(value) ? " " : "";
     return fence + pad + value + pad + fence;
   }
 
-  function list(el, images) {
+  function list(el, images, range) {
     let number = el.start;
     return children(el).filter(n => n.localName === "li").map(li => {
       if (li.hasAttribute("value")) number = li.value;
       const prefix = el.localName === "ol" ? `${number++}. ` : "- ";
-      const body = contents(li, images).trim();
+      if (range && !range.intersectsNode(li)) return "";
+      const body = contents(li, images, undefined, range).trim();
       return body ? prefix + body.replace(/\n/g, "\n" + " ".repeat(prefix.length)) : "";
     }).filter(Boolean).join("\n");
   }
@@ -183,16 +198,17 @@
     return [caption, lines.join("\n")].filter(Boolean).join("\n\n");
   }
 
-  function contents(el, images, nodes = children(el)) {
+  function contents(el, images, nodes = children(el), range) {
     let result = "";
     let afterBlock = false;
     for (const child of nodes) {
+      if (range && !range.intersectsNode(child)) continue;
       if (child.localName === "br") {
         result += "  \n";
         continue;
       }
       const text = child.nodeType === 3;
-      const value = text ? child.data.replace(/[\t\r\n ]+/g, " ") : render(child, images);
+      const value = text ? textValue(child, range).replace(/[\t\r\n ]+/g, " ") : render(child, images, range);
       if (!value) continue;
       const block = !text && isBlock(child);
       if (block || afterBlock) {
@@ -206,15 +222,25 @@
     return result;
   }
 
-  function render(el, images) {
-    if (el.matches(math)) return formula(el);
+  function headingLevel(el) {
+    const level = Number(el.getAttribute("aria-level") || el.localName[1]);
+    return Number.isInteger(level) && level >= 1 && level <= 6 ? level : 2;
+  }
+
+  function render(el, images, range) {
+    // Whole-element renderers can read labels, URLs or cells outside a cut.
+    const partial = range && (range.comparePoint(el, 0) !== 0 ||
+      range.comparePoint(el, el.childNodes.length) !== 0);
+    if (partial && el.localName === "a") return literal(el, range, images);
+    if (!partial && el.matches(math)) return formula(el);
     switch (el.localName) {
       case "img": return picture(el, images);
-      case "pre": case "code": return code(el);
-      case "ul": case "ol": return list(el, images);
-      case "table": return layoutTable(el) ? contents(el, images) : table(el, images);
+      case "pre": case "code": return code(el, images, range);
+      case "ul": case "ol": return list(el, images, range);
+      case "table":
+        return partial || layoutTable(el) ? contents(el, images, undefined, range) : table(el, images);
     }
-    if (el.matches("[role=img]")) {
+    if (!partial && el.matches("[role=img]")) {
       // Some diagrams expose alternate SVG objects under a single image role.
       // Keep the URL in metadata only. Assigning img.src would start a request.
       const svg = el.querySelector(':scope > object[type="image/svg+xml"][data]:not([data-reading-clipper])');
@@ -224,13 +250,10 @@
         return picture(image, images, svg.getAttribute("data"));
       }
     }
-    const raw = contents(el, images);
+    const raw = contents(el, images, undefined, range);
     const body = raw.trim();
     if (!body) return "";
-    if (el.matches(heading)) {
-      const level = Number(el.getAttribute("aria-level") || el.localName[1]);
-      return "#".repeat(level >= 1 && level <= 6 ? level : 2) + " " + body;
-    }
+    if (el.matches(heading)) return "#".repeat(headingLevel(el)) + " " + body;
     if (el.localName === "blockquote") return "> " + body.replace(/\n/g, "\n> ");
     if (el.localName === "a") {
       if (el.getAttribute("href")?.startsWith("#") && el.closest(heading)) {
@@ -288,7 +311,10 @@
     function add(el, nodes, prefix = "") {
       const images = [];
       const markdown = (nodes ? contents(el, images, nodes) : render(el, images)).trim();
-      if (markdown) blocks.push({ el, markdown: prefix + markdown, auto: false, kind: kind(el, images), images });
+      if (!markdown) return;
+      const block = { el, markdown: prefix + markdown, auto: false, kind: kind(el, images), images };
+      if (block.kind === "heading") block.level = headingLevel(el);
+      blocks.push(block);
     }
 
     function visit(el) {
@@ -306,7 +332,7 @@
         if (story && !hiddenBranch(story)) {
           const title = story.parentElement.querySelector("img[alt]");
           if (!hiddenBranch(title) && title.alt.trim()) {
-            blocks.push({ el: title, markdown: "# " + title.alt.trim(), auto: true, kind: "heading", images: [] });
+            blocks.push({ el: title, markdown: "# " + title.alt.trim(), auto: true, kind: "heading", level: 1, images: [] });
           }
           for (let node = story; node; node = node.nextElementSibling) {
             if (!excluded(node)) visit(node);

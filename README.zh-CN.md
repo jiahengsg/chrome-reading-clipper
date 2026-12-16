@@ -1,6 +1,6 @@
 # Reading Clipper · 摘读
 
-[English](README.md) · 简体中文 · [下载源码 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/archive/refs/heads/main.zip)
+[English](README.md) · 简体中文 · [在线试读](https://reading-clipper.pages.dev/#demo) · [下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)
 
 摘读是一款 Chrome 扩展，方便你把网页内容摘下来，贴到 AI 对话框或笔记里。你可以复制整篇正文，也可以从不同位置挑出几句话、一段代码和一张配图。摘读会按原文顺序排好，复制前还能预览 Markdown。
 
@@ -10,7 +10,9 @@
 
 ## 免安装试用
 
-解压源码包，双击根目录下的 [try.html](try.html)，用 Chrome 打开。GitHub 上的链接只显示源码。打开本地文件，就能在这篇中文示例文章上试用摘读。
+手机和电脑都能[在线试读](https://reading-clipper.pages.dev/#demo)。在示例文章里点选图片、段落或代码，再点「补标题」试试。
+
+想用完整面板，解压下载的 ZIP，双击根目录下的 [try.html](try.html)，用 Chrome 打开。GitHub 上的链接只显示源码。打开本地文件，就能在这篇中文示例文章上试用摘读。
 
 1. 点「清空」，先点第一张图，再用鼠标拖选图片上方的一句话。
 2. 点「预览」。虽然先选了图，那句话仍然排在图前面。
@@ -18,7 +20,7 @@
 
 ## 安装到 Chrome
 
-先解压源码包，把文件夹放到准备长期保留的地方。Chrome 会直接从这里读取文件，无需构建。
+先解压下载的 ZIP，把文件夹放到准备长期保留的地方。Chrome 会直接从这里读取文件，无需构建。
 
 1. 在地址栏输入 `chrome://extensions/` 并打开。
 2. 开启「开发者模式」，点「加载已解压的扩展程序」。
@@ -27,11 +29,15 @@
 
 在 macOS 上按 **Option+Shift+U**，在 Windows 和 Linux 上按 **Alt+Shift+U**，都可以打开或关闭面板。按 **Esc** 也能退出。要改快捷键，打开 `chrome://extensions/shortcuts`。
 
+**更新已安装的版本**时，用新版 extension 文件夹里的内容替换原文件，打开 `chrome://extensions/`，在摘读卡片上点「重新加载」，最后刷新文章页。
+
 ## 挑选内容
 
 打开摘读前，如果你已经划选了文字，摘读会从这段文字开始。否则，摘读会自动选中正文。
 
 - 点击段落、代码块或图片就能选中，再点一次取消。绿色表示整块已选。在已选段落里拖选一句话，就只保留这句话，用黄色标出。
+- 跨段划选会保留标题层级、代码围栏和缩进。网页明确标注了代码语言时，摘读也会带上对应标记，例如 `python`。
+- 只摘了几句话，想保留上下文时，点「补标题」加入正文所属的各级标题。补上的标题可以单独删掉。
 - 点「选正文」可以重新选中整篇正文。网页加载了新段落或评论后，点「重新识别」就能继续选。
 - 点「预览」查看链接、表格和代码的 Markdown 格式。点条目旁的「×」可以移除这一条。
 
@@ -62,7 +68,7 @@
 
 可以从[正文提取](extension/extract/extract.js)、[选区和预览](extension/panel.js)或[剪贴板处理](extension/copy.js)入手。改完代码后，在 `chrome://extensions/` 重新加载扩展，再刷新文章页。
 
-用 Chrome 打开 [tests/smoke.html](tests/smoke.html) 可运行 12 项本地检查。[验证记录](docs/verification.md)列出了样本网页和粘贴结果。在仓库根目录运行 `python3 package.py` 可更新试用页，同步官网的复制脚本和图标，并生成本地 ZIP 包。
+用 Chrome 打开 [tests/smoke.html](tests/smoke.html) 可运行 25 项本地检查。[验证记录](docs/verification.md)列出了样本网页和粘贴结果。在仓库根目录运行 `python3 package.py` 可更新试用页，同步官网的复制脚本和图标，并生成本地 ZIP 包。
 
 要预览官网，在仓库根目录运行以下命令。
 

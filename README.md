@@ -1,6 +1,6 @@
 # Reading Clipper · 摘读
 
-English · [简体中文](README.zh-CN.md) · [Download source ZIP](https://github.com/jiahengsg/chrome-reading-clipper/archive/refs/heads/main.zip)
+English · [简体中文](README.zh-CN.md) · [Live demo](https://reading-clipper.pages.dev/#demo) · [Download ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)
 
 Reading Clipper is a Chrome extension for copying web articles into AI chats or notes. Take the whole article or pick a few sentences, a code block and a diagram. Preview the Markdown and paste your picks in their original order.
 
@@ -10,7 +10,9 @@ Free and open source under the [MIT license](LICENSE). The extension panel is cu
 
 ## Try it without installing
 
-Unzip the download and double-click [try.html](try.html) in the top-level folder to open it in Chrome. The GitHub link shows the source code. The local file runs the clipper on a sample article in Chinese.
+[Try the interactive sample](https://reading-clipper.pages.dev/#demo) on a phone or computer. Select an image, paragraph or code block, then click **Add title** to include the article title.
+
+To try the full panel, unzip the download and double-click [try.html](try.html) in the top-level folder to open it in Chrome. The GitHub link shows the source code. The local file runs the clipper on a sample article in Chinese.
 
 1. Click **清空** (Clear). Click the first diagram, then drag across a sentence above it.
 2. Open **预览** (Preview). The sentence comes first, even though you picked the diagram first.
@@ -18,7 +20,7 @@ Unzip the download and double-click [try.html](try.html) in the top-level folder
 
 ## Install in Chrome
 
-Extract the source ZIP to a permanent location. Chrome loads the files directly from that folder, with no build step.
+Extract the ZIP to a permanent location. Chrome loads the files directly from that folder, with no build step.
 
 1. Enter `chrome://extensions/` in the address bar.
 2. Turn on **Developer mode** and click **Load unpacked**.
@@ -27,11 +29,15 @@ Extract the source ZIP to a permanent location. Chrome loads the files directly 
 
 Use **Option+Shift+U** on macOS or **Alt+Shift+U** on Windows and Linux to toggle the panel. Press **Esc** to exit. Change the shortcut at `chrome://extensions/shortcuts`.
 
+**Updating an unpacked installation** — Replace the contents of your existing extension folder with the new version. Click Reload on the extension card at `chrome://extensions/`, then refresh the article.
+
 ## Choose what to keep
 
 If you highlight text before opening the panel, Reading Clipper starts with that selection. Otherwise it selects the main article.
 
 - Click a paragraph, code block or image to add or remove it. Green marks whole blocks. Drag over a sentence to replace a selected paragraph with just that excerpt, highlighted in yellow.
+- Drag across headings, paragraphs and code to keep the selected text in Markdown. Heading levels, code fences and indentation survive the selection. An explicit language tag such as `language-python` is retained.
+- Click **补标题** (Add headings) to include the headings leading to each selected passage in the main article. You can remove them individually.
 - Use **选正文** (Select article) to start over with the main text. Use **重新识别** (Rescan) after more paragraphs or comments load.
 - Open **预览** to review links, tables and code in Markdown. Click **×** beside an entry to remove it.
 
@@ -62,7 +68,7 @@ Reading Clipper processes selections in memory on the page. It never uploads the
 
 Start with [article extraction](extension/extract/extract.js), [selection and preview](extension/panel.js) or [clipboard handling](extension/copy.js). After editing, reload the extension at `chrome://extensions/` and refresh the article.
 
-Open [tests/smoke.html](tests/smoke.html) in Chrome for 12 local checks. See the [verification notes in Chinese](docs/verification.md) for sample pages and paste results. Run `python3 package.py` from the repository root to refresh the demo, sync the site’s copy script and icon, and build a local ZIP.
+Open [tests/smoke.html](tests/smoke.html) in Chrome for 25 local checks. See the [verification notes in Chinese](docs/verification.md) for sample pages and paste results. Run `python3 package.py` from the repository root to refresh the demo, sync the site’s copy script and icon, and build a local ZIP.
 
 To preview the website, run this from the repository root.
 

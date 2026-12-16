@@ -3,6 +3,7 @@
 .env
 .env.*
 .wrangler/
+.cloudflare/
 .impeccable/
 __pycache__/
 reading-clipper-*.zip

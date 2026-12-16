@@ -123,7 +123,8 @@ h3 { font-size: clamp(26px, 2.5vw, 33px); line-height: 1.08; letter-spacing: -.0
 aside { border-left: 1px solid var(--line); padding: 25px 23px 12px; display: flex; flex-direction: column; min-width: 0; background: #fcfdfa }
 .panel-title, .summary { display: flex; align-items: center; gap: 9px }
 .panel-title { letter-spacing: -.02em; font-size: 17px }
-.summary { justify-content: space-between; margin: 16px 0 6px; font-size: 14px; color: var(--quiet) }
+.summary { flex-wrap: wrap; gap: 0 12px; margin: 16px 0 6px; font-size: 14px; color: var(--quiet) }
+#count { margin-right: auto }
 #preview { list-style: none; padding: 0; margin-bottom: 14px; max-height: 270px; overflow-y: auto; scrollbar-width: thin; scroll-padding: 5px }
 #preview li { padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; display: flex; align-items: flex-start; gap: 9px; justify-content: space-between; overflow-wrap: anywhere }
 #preview li img { width: calc(100% - 34px); border-radius: 5px }
@@ -133,7 +134,7 @@ aside { border-left: 1px solid var(--line); padding: 25px 23px 12px; display: fl
 .panel-actions { margin-top: auto }
 #copy-clip { width: 100%; min-height: 44px; font-size: 15px; padding: 0 12px; border-radius: 10px }
 #copy-text { margin: 3px auto 0; font-size: 13px }
-#copy-text[hidden] { display: none }
+.quiet[hidden] { display: none }
 #result { font-size: 13px; color: var(--teal); text-align: center; line-height: 1.4; min-height: 1.4em; margin: 5px 0 0 }
 .info { display: grid; grid-template-columns: 43% 1fr; gap: 5%; margin-top: 90px; padding: 68px 0 0; border-top: 1px solid var(--line) }
 .info p { max-width: 39em; line-height: 1.65; overflow-wrap: anywhere }

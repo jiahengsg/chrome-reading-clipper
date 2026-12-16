@@ -57,6 +57,7 @@
     const n = selected.length;
     $('#count').textContent = t(n + (n === 1 ? ' item' : ' items') + ' selected', '已选 ' + n + ' 项');
     $('#all').textContent = n ? t('Clear', '清空') : t('Select all', '全选');
+    $('#add-title').hidden = !n || isPicked($('#heading'));
     message.textContent = '';
     preview.replaceChildren();
     for (const [index, element] of selected.entries()) {
@@ -122,6 +123,12 @@
   $('#restart').onclick = () => {
     picks.forEach((element, index) => setPicked(element, defaults[index]));
     render();
+  };
+  $('#add-title').onclick = () => {
+    setPicked($('#heading'), true);
+    render();
+    preview.scrollTop = 0;
+    preview.querySelector('button').focus({preventScroll: true});
   };
   $('#all').onclick = () => {
     const select = !picks.some(isPicked);

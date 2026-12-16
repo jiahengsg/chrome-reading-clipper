@@ -66,9 +66,93 @@ try {
   press('重新识别');
   added.click();
   check(ui.querySelector('.list').textContent.includes('新评论'),'加载新内容后可重新识别并选择');
+  press('清空');
+  const chapters = document.createElement('section');
+  chapters.innerHTML = '<h2>上一节</h2><p>不要复制</p><h2>下一节</h2>' +
+    '<div role="heading" aria-level="3">子标题</div><p>第一句</p><p>第二句</p>';
+  document.querySelector('article').append(chapters);
+  press('重新识别');
+  const [, firstLine, lastLine] = chapters.querySelectorAll('p');
+  lastLine.click();
+  firstLine.click();
+  const lines = () => [...ui.querySelectorAll('.list pre')].map(el=>el.textContent).join('|');
+  check(lines()==='第一句|第二句','手动摘句默认不补入其他内容');
+  press('补标题');
+  press('补标题');
+  check(lines()==='# 示例标题|## 下一节|### 子标题|第一句|第二句',
+    '只补所属标题，保留层级和文章顺序，多次补标题不重复');
+  press('移除此段');
+  check(!lines().includes('示例标题') && lines().includes('第一句'),'补上的标题可以单独移除');
+  press('清空');
+  const excerpt = document.createRange();
+  excerpt.setStart(firstLine.firstChild, 1);
+  excerpt.setEnd(firstLine.firstChild, 3);
+  getSelection().addRange(excerpt);
+  firstLine.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+  press('补标题');
+  check(lines()==='# 示例标题|## 下一节|### 子标题|一句', '补标题时不补全划选句子');
+  chapters.remove();
   press('退出摘读');
   check(!document.querySelector('[data-rc-picked],[data-rc-hover],[data-reading-clipper]:not(output)'),'退出后移除标记和面板');
 } catch(e) { check(false,e.message); }
+
+const sample = document.createElement('section');
+try {
+  sample.innerHTML = `
+    <aside><p>左栏推荐</p></aside>
+    <h2>阅读统计</h2>
+    <p>前文。先统计阅读量。</p>
+    <div class="sponsored-content"><p>限时推广</p></div>
+    <span hidden>隐藏提示</span><nav>章节导航</nav>
+    <figure><img alt="统计图"></figure>
+    <p>再分析广告对阅读量的影响。后文。</p>
+    <pre><code>if ready:
+    print(value)</code></pre>
+    <aside><p>右栏推荐</p></aside>`;
+  document.querySelector('article').append(sample);
+  const auto = ReadingCopy.plain(ReadingExtract.collect().filter(b => b.auto));
+  check(auto.includes('先统计阅读量。') && auto.includes('再分析广告对阅读量的影响。'),
+    '自动选择保留推广两侧的正文和讨论广告的句子');
+  check(!/限时推广|左栏推荐|右栏推荐/.test(auto), '自动选择跳过推广和左右侧栏');
+
+  const range = document.createRange();
+  const img = sample.querySelector('img');
+  function readWithImage(src, label) {
+    img.dataset.src = src;
+    const images = [];
+    const text = ReadingExtract.fromRange(range, images).trim();
+    check(images.length === 1 && images[0].src === src && !/file:|data:/i.test(text),
+      '跨段划选只收集一次' + label + '，Markdown 不含图片地址');
+    return text;
+  }
+
+  const code = sample.querySelector('pre code').firstChild;
+  range.setStart(sample.querySelector('h2').firstChild, 0);
+  range.setEnd(code, code.length);
+  const markdown = readWithImage('file:///private/sample/chart.png', '本地图片');
+  check(markdown.startsWith('## 阅读统计\n') && markdown.includes('先统计阅读量。') &&
+    markdown.endsWith('\n```\nif ready:\n    print(value)\n```'), '跨段划选保留二级标题、正文、代码围栏、换行和缩进');
+  check(!/隐藏提示|章节导航|限时推广/.test(markdown), '跨段划选跳过隐藏文字、导航和推广');
+
+  const [first, last] = sample.querySelectorAll(':scope > p');
+  range.setStart(first.firstChild, '前文。'.length);
+  range.setEnd(last.firstChild, last.textContent.length - '后文。'.length);
+  const excerpt = readWithImage('data:image/svg+xml,%3Csvg%20width=%2232%22%20height=%2232%22/%3E', '内嵌图片');
+  check(excerpt.startsWith('先统计阅读量。') && excerpt.endsWith('再分析广告对阅读量的影响。'),
+    '跨段划选精确截断首尾两段');
+
+  const start = code.data.indexOf('value');
+  range.setStart(code, start);
+  range.setEnd(code, start + 'value'.length);
+  const part = ReadingExtract.fromRange(range).trim();
+  check(part === '`value`' || part === '```\nvalue\n```', '划选部分代码只保留所选字符和代码标记');
+  code.parentElement.className = 'language-js';
+  code.data = '  const fence = "```";';
+  range.selectNodeContents(code);
+  check(ReadingExtract.fromRange(range) === '````js\n  const fence = "```";\n````',
+    '保留代码语言和缩进，代码中的反引号不会提前结束代码块');
+} catch(e) { check(false,e.message); }
+finally { sample.remove(); }
 document.title = tests.some(t=>t.startsWith('✗'))?'检查未通过':'摘读 · 通过 '+tests.length+' 项检查';
 </script>
 </html>

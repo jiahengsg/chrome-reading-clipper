@@ -51,7 +51,7 @@
     button.icon {height:28px;width:28px;padding:0;color:#516760;flex:none}
     .spacer {flex:1}
     .row {margin:3px 16px 0;gap:6px;font-size:13px}
-    .row button {background:#f0f5f2;flex:1;padding:7px}
+    .row button {background:#f0f5f2;flex:1;padding:7px 4px}
     .row button:not(:disabled):hover, .sub button:not(:disabled):hover {background:#deefe7}
     p {margin:0}
     .help {padding:10px 17px 14px;color:#536b64;font-size:12px}
@@ -136,9 +136,11 @@
   button(head,'退出摘读 (Esc)',close,'close','icon');
   const row = make(panel,'div','row');
   button(row,'选正文',()=>scan(true),'select');
+  const addTitles = button(row,'补标题',addHeadings);
+  addTitles.title = '补标题 · 加入所选正文的上级标题';
   button(row,'重新识别',()=>scan(false),'scan').title = '重新识别新加载的内容，保留已选段落';
   button(row,'清空',()=>{ picked.clear(); render(); });
-  make(panel,'p','help','点击段落可选中或取消，拖选可只摘几句话。');
+  make(panel,'p','help','点击选整段，拖选摘几句。点「补标题」带上章节。');
   const meta = make(panel,'div','meta');
   const count = make(meta,'b');
   const stats = make(meta,'span');
@@ -189,6 +191,28 @@
     render(reset ? '' : '已重新识别页面，点击新段落即可加入。');
   }
 
+  // Walk the main article once, keeping just the current section's ancestors.
+  // Added headings are regular picks so the user can remove any of them.
+  function addHeadings() {
+    const ranges = [...picked].filter(b => b.range).map(b => b.range);
+    const trail = [];
+    const before = picked.size;
+    for (const block of blocks.values()) {
+      if (!block.auto) continue;
+      const included = picked.has(block) || ranges.some(r => r.intersectsNode(block.el));
+      const {level} = block;
+      if (level) {
+        while (trail.length && trail.at(-1).level >= level) trail.pop();
+      }
+      if (included) {
+        for (const entry of trail) if (!entry.included) picked.add(entry.block);
+      }
+      if (level) trail.push({block, level, included});
+    }
+    const added = picked.size - before;
+    render(added ? '已补上 ' + added + ' 个标题，可在预览中移除。' : '没有需要补充的正文标题。');
+  }
+
   function ordered() {
     const anchor = b=>b.range?.startContainer || b.el;
     return [...picked].sort((a,b)=>{
@@ -213,7 +237,7 @@
     stats.textContent = '· ' + plain(selected).length.toLocaleString() + ' 字符 · ' + n + ' 图';
     mixed.querySelector('span').textContent = n ? '复制图文' : '复制文字';
     mixed.setAttribute('aria-label',mixed.title = mixed.querySelector('span').textContent);
-    text.disabled = mixed.disabled = busy || !selected.length;
+    addTitles.disabled = text.disabled = mixed.disabled = busy || !selected.length;
     images.disabled = busy || !n;
     sub.hidden = !n;
     preview.disabled = !selected.length && list.hidden;

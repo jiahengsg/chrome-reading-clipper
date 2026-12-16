@@ -70,5 +70,29 @@
     "type": "英文长文 · 交互演示",
     "needle": "change your viewing angle",
     "check": "选取开篇演示前后的文字，再加选发条小孔的说明，检查段落顺序，排除操作控件，并单独记录交互图能否复制。"
+  },
+  {
+    "url": "https://doc.rust-lang.org/book/ch03-03-how-functions-work.html",
+    "type": "Rust 教程 · 分级标题和代码",
+    "needle": "fn another_function",
+    "check": "从小标题拖选到代码，检查标题层级、代码围栏和缩进。"
+  },
+  {
+    "url": "https://web.dev/learn/images/responsive-images",
+    "type": "web.dev · 带交互控件的文章",
+    "needle": "Descriptive syntaxes",
+    "check": "核对正文小标题，检查收藏提示是否混入。"
+  },
+  {
+    "url": "https://css-tricks.com/snippets/css/a-guide-to-flexbox/",
+    "type": "CSS-Tricks · 长图文和代码",
+    "needle": "flex-direction",
+    "check": "跨小标题、图片和代码划选，检查选区顺序和图片数量。"
+  },
+  {
+    "url": "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture",
+    "type": "MDN · 图片元素文档",
+    "needle": "Usage notes",
+    "check": "检查标题、行内代码和导航，区分正文与嵌入式编辑器。"
   }
 ]
