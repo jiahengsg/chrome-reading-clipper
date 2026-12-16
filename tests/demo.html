@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>车轮为什么会倒着转？ · 格间</title>
+  <style>
+    :root {
+      --ink: #182f2e;
+      --muted: #526a65;
+      --teal: #08665e;
+      --rust: #ac4215;
+      --line: #ccd6cd;
+      --paper: #fbfaf5;
+      --serif: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.95 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    a { color: var(--teal); text-underline-offset: .25em; }
+    a:hover { color: var(--rust); }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    :target { scroll-margin-top: 1.5rem; }
+    nav, main, aside { width: min(100% - 40px, 43rem); margin-inline: auto; }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.4em;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: .87rem;
+    }
+    nav a { text-decoration: none; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .45em;
+      margin-right: auto;
+      font: bold 1.35rem var(--serif);
+      letter-spacing: .12em;
+    }
+    .brand::before {
+      content: "";
+      width: .86em;
+      height: .86em;
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 22%, #dd6127 15%, transparent 18%);
+    }
+    header { padding-block: clamp(2.8rem, 8vw, 4.6rem) .6rem; }
+    .issue, .num { color: var(--rust); font: bold .84rem/1.5 system-ui, sans-serif; letter-spacing: .14em; }
+    h1, h2 { font-family: var(--serif); text-wrap: balance; }
+    h1 { margin: .8rem 0 1.15rem; font-size: clamp(1.65rem, 8.1vw, 3.55rem); line-height: 1.24; }
+    h2 { margin: 2.8rem 0 .9rem; font-size: clamp(1.32rem, 5vw, 1.75rem); line-height: 1.5; }
+    .num { margin-right: .8rem; vertical-align: middle; }
+    p { margin: 0 0 1em; }
+    .lead { color: #375753; font: 1.19rem/1.8 var(--serif); }
+    figure { margin: 1.6rem 0 2rem; }
+    img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    figcaption, caption { font-size: .89rem; color: var(--muted); text-align: left; line-height: 1.7; }
+    figcaption { margin-top: .72rem; }
+    figcaption b { color: var(--teal); margin-right: .6em; }
+    blockquote {
+      margin: 1.7rem 0;
+      padding: .45rem 0 .45rem 1.3rem;
+      border-left: 3px solid #d96129;
+      font: bold 1.21rem/1.8 var(--serif);
+      color: var(--teal);
+    }
+    blockquote p, aside p:last-child { margin: 0; }
+    code { font: .91em/1.75 ui-monospace, Menlo, Consolas, monospace; }
+    pre { padding: 1.25rem; overflow-x: auto; border-radius: 6px; background: #133838; color: #f5f7e9; line-height: 1.5; }
+    li { margin-bottom: .46em; }
+    li::marker { color: var(--teal); font-weight: bold; }
+    ul, ol { padding-left: 1.55em; }
+    table { width: 100%; margin: 1.65rem 0; border-collapse: collapse; font-size: clamp(.83rem, 3vw, 1rem); font-variant-numeric: tabular-nums; }
+    caption { padding-bottom: .65rem; }
+    th, td { padding: .56em .42em; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child { text-align: left; }
+    thead { background: #deebe4; }
+    .reverse { color: var(--rust); font-weight: bold; }
+    aside { margin-block: 4rem; padding: 1.5rem 0; border-block: 1px solid var(--line); font-size: .95rem; }
+    aside h2 { margin-top: 0; font-size: 1.3rem; }
+    aside strong { color: var(--teal); }
+    button {
+      border: 1px solid var(--teal);
+      background: transparent;
+      color: var(--teal);
+      font: inherit;
+      padding: .3em 1em;
+      border-radius: 2em;
+      cursor: pointer;
+    }
+    button:enabled:hover { background: var(--teal); color: white; }
+    button:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
+    #replies p { margin-top: 1em; }
+  </style>
+</head>
+<body>
+  <nav aria-label="页内导航">
+    <a href="#story" class="brand">格间</a>
+    <a href="#rates">帧率对照</a>
+    <a href="#experiment">小实验</a>
+    <a href="#comments">评论</a>
+  </nav>
+  <main>
+    <article id="story">
+      <header>
+        <div class="issue">影像札记　/　第 01 期</div>
+        <h1>车轮为什么会倒着转？</h1>
+        <p class="lead">车子向前开，轮圈上的亮点却一步步往回退。把视频停在任意一帧，亮点的位置都没错。倒转的感觉，藏在两帧之间。</p>
+      </header>
+
+      <p>想象一只黑色圆盘，边缘贴了一枚橙色圆点。你从正面看着它顺时针匀速旋转，每秒转十圈。旁边的相机每秒拍十二张照片，每次曝光都很短，短到圆点在照片上几乎没有拖影。</p>
+      <p>先把第一张照片里圆点的位置定在十二点钟方向。按顺序看<a href="#frames">下面四帧</a>，再用手指沿最短的弧线，依次连起橙色的点。你的手指往哪边走？</p>
+
+      <figure id="frames">
+        <img width="800" height="316" alt="从帧 0 到帧 3，橙点依次出现在十二点、十点、八点和六点方向。" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20316%22%20font-family%3D%22system-ui%2Csans-serif%22%20fill%3D%22%23f9f6eb%22%3E%0A%3Ctitle%3E%E6%AF%8F%E7%A7%92%E5%8D%81%E4%BA%8C%E5%B8%A7%E4%B8%8B%EF%BC%8C%E8%BD%AE%E7%BC%98%E6%A0%87%E8%AE%B0%E7%9A%84%E5%9B%9B%E4%B8%AA%E4%BD%8D%E7%BD%AE%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22316%22%20fill%3D%22%23113e40%22%2F%3E%0A%3Ctext%20x%3D%2235%22%20y%3D%2243%22%20font-size%3D%2223%22%20fill%3D%22%23b3ddd1%22%3E%E6%AF%8F%E7%A7%92%2012%20%E5%B8%A7%3C%2Ftext%3E%0A%3Ctext%20x%3D%22764%22%20y%3D%2243%22%20font-size%3D%2223%22%20text-anchor%3D%22end%22%20fill%3D%22%23b3ddd1%22%3E%E9%A1%BA%E6%97%B6%E9%92%88%E6%AF%8F%E7%A7%92%2010%20%E5%9C%88%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M34%2065H766%22%20stroke%3D%22%2347716e%22%2F%3E%0A%3Cdefs%3E%0A%3Cg%20id%3D%22wheel%22%3E%0A%3Ccircle%20r%3D%2273%22%20fill%3D%22%23195153%22%20stroke%3D%22%23a0c8bb%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20r%3D%2263%22%20fill%3D%22none%22%20stroke%3D%22%238fbbb4%22%20stroke-width%3D%227%22%20stroke-dasharray%3D%221.1%205.497%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-75v13M0%2075v-13M75%200H62M-75%200H-62%22%20stroke%3D%22%23f7f4e9%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20r%3D%228%22%20fill%3D%22%230c3233%22%20stroke%3D%22%23c2dfd5%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20id%3D%22mark%22%3E%0A%3Cpath%20d%3D%22M0%20-12V-55%22%20stroke%3D%22%23ff9c61%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cy%3D%22-65%22%20r%3D%2212%22%20fill%3D%22%23ff9858%22%20stroke%3D%22%23ffdfbb%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fdefs%3E%0A%3Cg%20transform%3D%22translate(112%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(0)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%200%20%C2%B7%200%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(304%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(300)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%201%20%C2%B7%20300%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(496%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(240)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%202%20%C2%B7%20240%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(688%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(180)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%203%20%C2%B7%20180%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E">
+        <figcaption><b>图 1</b>以正上方为 0°，沿顺时针读角度。相邻两帧相隔十二分之一秒，橙点看起来每次往回退两小时刻度。</figcaption>
+      </figure>
+
+      <section>
+        <h2 id="steps"><span class="num">01</span>一张照片能记住几圈？</h2>
+        <p>从第一张照片到第二张，圆盘实际走了 10 ÷ 12 圈，换算成角度正好是 300°。沿顺时针走 300°，终点在十点钟方向。从原位逆时针走 60°，终点也在那里。照片可以精确记录这个位置，却没有地方写下圆点绕过了哪一边。</p>
+        <p>在每对相邻帧之间都选较短的路，就会得到一次逆时针 60° 的移动。这样的移动每秒发生十二次，累计是逆时针 720°，也就是每秒倒转两圈。这种把不同运动记录成同一串样本的现象叫作<strong>混叠</strong>。</p>
+        <blockquote>
+          <p>只要两种转法在每次按下快门时恰好相差整数圈，照片里的圆点就会重合。</p>
+        </blockquote>
+        <p>把转过的圈数记在纸上，顺时针记正，逆时针记负。下面两条线从同一个零点出发。到帧 1，两者相差一圈。到帧 2，相差两圈。到帧 3，已经相差三圈。图上的距离越来越大，圆盘上的位置却次次相同。</p>
+
+        <figure id="turns">
+          <img width="800" height="410" alt="横轴为帧序号，纵轴为累计圈数。实线从零升至正 2.5 圈，虚线从零降至负 0.5 圈，四个采样时刻的差依次为零、一、二、三圈。" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20410%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2222%22%20fill%3D%22%23183d3c%22%3E%0A%3Ctitle%3E%E5%90%8C%E6%A0%B7%E5%9B%9B%E5%B8%A7%E5%8F%AF%E4%BB%A5%E5%AF%B9%E5%BA%94%E6%AD%A3%E8%BD%AC%E4%B8%A4%E5%9C%88%E5%8D%8A%E6%88%96%E5%8F%8D%E8%BD%AC%E5%8D%8A%E5%9C%88%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22410%22%20fill%3D%22%23e9efe9%22%2F%3E%0A%3Ctext%20x%3D%2236%22%20y%3D%2244%22%3E%E7%B4%AF%E8%AE%A1%E5%9C%88%E6%95%B0%3C%2Ftext%3E%0A%3Cg%20stroke%3D%22%23bdcfc7%22%20stroke-width%3D%221.5%22%3E%0A%3Cpath%20d%3D%22M92%2080H595M92%20120H595M92%20160H595M92%20200H595M92%20240H595M92%20320H595%22%2F%3E%0A%3Cpath%20d%3D%22M92%2080V340M252%2080V340M412%2080V340M572%2080V340%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280H595%22%20stroke%3D%22%2377928a%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20text-anchor%3D%22end%22%3E%3Ctext%20x%3D%2274%22%20y%3D%2288%22%3E2.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22128%22%3E2%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22168%22%3E1.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22208%22%3E1%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22248%22%3E0.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22288%22%3E0%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22328%22%3E%E2%88%920.5%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M92%20280L572%2080%22%20fill%3D%22none%22%20stroke%3D%22%23086963%22%20stroke-width%3D%225%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280L572%20320%22%20fill%3D%22none%22%20stroke%3D%22%23b44a1a%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2211%207%22%2F%3E%0A%3Cg%20transform%3D%22translate(92%200)%22%3E%0A%3Ccircle%20cy%3D%22280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%200%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(252%200)%22%3E%0A%3Ccircle%20cy%3D%22213.33%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22293.33%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%201%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(412%200)%22%3E%0A%3Ccircle%20cy%3D%22146.67%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22306.67%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%202%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(572%200)%22%3E%0A%3Ccircle%20cy%3D%2280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22320.00%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%203%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20font-weight%3D%22bold%22%20font-size%3D%2223%22%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%2289%22%20fill%3D%22%23086963%22%3E%E6%AD%A3%E8%BD%AC%202.5%20%E5%9C%88%3C%2Ftext%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%22329%22%20fill%3D%22%23ad4214%22%3E%E5%8F%8D%E8%BD%AC%200.5%20%E5%9C%88%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M572%20104V296M563%20113L572%20104L581%20113M563%20287L572%20296L581%20287%22%20fill%3D%22none%22%20stroke%3D%22%23607973%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22597%22%20y%3D%22208%22%3E%E7%9B%B8%E5%B7%AE%E6%95%B4%E6%95%B4%203%20%E5%9C%88%3C%2Ftext%3E%0A%3C%2Fsvg%3E">
+          <figcaption><b>图 2</b>实线表示已知的真实转动，虚线表示按最短路径推算的转动。从帧 0 到帧 3 只有三个时间间隔，共四分之一秒。</figcaption>
+        </figure>
+        <p>如果有人只给你四张照片，你也可以猜圆盘每秒顺时针转二十二圈。这样一来，每个间隔又多走一整圈。即使把这段匀速运动再拍上一分钟，只要相机继续按原来的节奏拍，三个答案依然都能解释照片。</p>
+      </section>
+
+      <section>
+        <h2 id="rates"><span class="num">02</span>把相机调快一点</h2>
+        <p>保持圆盘每秒十圈，试着改变帧率，也就是相机一秒钟拍下的画面数。先算出两张照片之间真实转过的角度，再减去或加上整圈，直到得到绝对值最小的角度。下表最后一列按原速播放计算，正号表示顺时针，负号表示逆时针。</p>
+        <table>
+          <caption>表 1　同一枚圆点在五种帧率下的表现</caption>
+          <thead>
+            <tr><th scope="col">每秒帧数</th><th scope="col">实际转角</th><th scope="col">最短转角</th><th scope="col">表观圈数/秒</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">10</th><td>360°</td><td>0°</td><td>0</td></tr>
+            <tr class="reverse"><th scope="row">12</th><td>300°</td><td>−60°</td><td>−2</td></tr>
+            <tr><th scope="row">20</th><td>180°</td><td>±180°</td><td>方向不定</td></tr>
+            <tr><th scope="row">24</th><td>150°</td><td>+150°</td><td>+10</td></tr>
+            <tr><th scope="row">30</th><td>120°</td><td>+120°</td><td>+10</td></tr>
+          </tbody>
+        </table>
+        <p>每秒十帧时，圆点永远待在十二点钟方向。把帧率翻倍，它就在十二点与六点之间交替出现。往左走和往右走都刚好半圈，这时靠最短路径无法分出方向。</p>
+        <p>如果事先知道圆盘最快每秒转十圈，就可以要求相机每秒拍<strong>超过二十帧</strong>。这样在任意两次相邻曝光之间，圆点走过的路程都短于半圈。这个速度上限很重要，它帮我们排除了那些偷偷多转一圈的解释。</p>
+      </section>
+
+      <section>
+        <h2 id="calculation"><span class="num">03</span>用几行代码算出方向</h2>
+        <p>把一圈写成 1，半圈就是 0.5。下面的 Python 函数先用取余运算丢掉整圈，再判断从哪一边走更近。输入真实转速和帧率，输出按最短路径得到的每秒圈数。正好相差半圈时，用 <code>None</code> 表示方向无法确定。</p>
+        <pre><code class="language-python">def apparent_speed(turns_per_second, fps):
+    step = turns_per_second % fps
+    if 2 * step == fps:
+        return None
+    if 2 * step &gt; fps:
+        step -= fps
+    return step
+
+for fps in (10, 12, 20, 24, 30):
+    print(fps, apparent_speed(10, fps))</code></pre>
+        <p>这里直接用每秒圈数做运算。每帧多走一整圈，一秒就多走 <code>fps</code> 圈，所以可以把转速对帧率取余。以每秒十二帧为例，余数是 10，大于 12 的一半。减去 12，结果是 −2，正好对应<a href="#turns">图 2 的虚线</a>。</p>
+        <p>这段代码还解释了一件有趣的事。保持每秒十二帧，把圆盘从每秒十圈加速到十一圈，画面里的倒转反而变慢了。到十二圈时它停住了。再加到十三圈，圆点就开始缓缓向前走。</p>
+      </section>
+
+      <section>
+        <h2 id="experiment"><span class="num">04</span>用纸和笔拍一段电影</h2>
+        <p>在纸上画出钟面，准备一枚硬币当作圆点。请朋友背过身去，只在你说“拍”时回头看一眼，并把硬币的位置记下来。</p>
+        <ol>
+          <li>先把硬币放在十二点，拍下起点。接着每次顺时针移动十个小时刻度，每走完一次就拍一张，连续移动三次。</li>
+          <li>把硬币放回十二点，重复同样的拍摄节奏。这一次，每次逆时针移动两个小时刻度。</li>
+          <li>把两份记录并排放好。任选一轮重做，在第一次移动的正中间多拍一张。</li>
+        </ol>
+        <p>多出来的这一张会揭开谜底。第一轮走到一半时，硬币在五点钟方向。第二轮走到一半时，硬币在十一点钟方向。原先重叠的两组记录，终于在钟面两端分开了。</p>
+        <p>换成真实车轮，读画面时还要留意两个细节。</p>
+        <ul>
+          <li><strong>重复的辐条。</strong>假如六根辐条完全相同，轮子每转 60°，图案就重复一次。跟踪一个独特的气门嘴，可以把重复周期延长到一整圈。</li>
+          <li><strong>快门打开的时间。</strong>延长曝光会让圆点拖出一段弧线。缩短曝光可以让圆点更清楚，帧与帧的间隔却可能原封不动。</li>
+        </ul>
+        <p>下次在视频里看见车轮倒转，可以先找一个只出现一次的标记，再逐帧观察。即使看清了每张照片里的位置，也别急着认定方向。纸上实验里，那张拍在两次快门之间的照片，才是区分两种走法的关键。</p>
+      </section>
+    </article>
+  </main>
+
+  <aside id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">读者评论</h2>
+    <p><strong>阿岚</strong>　我画了两个钟面，把两轮的落点涂成不同颜色，结果每一个点都叠在一起。</p>
+    <p hidden>隐藏校验词「蓝色纸风车」不应出现在可见选区。</p>
+    <button id="load" type="button" aria-controls="replies" aria-expanded="false">加载下一条评论</button>
+    <div id="replies" aria-live="polite"></div>
+  </aside>
+  <script>
+    const button = document.getElementById('load');
+    button.addEventListener('click', () => {
+      const reply = document.createElement('p');
+      reply.id = 'late-comment';
+      reply.textContent = '小满　我在钟面上加了一根红色指针，拍到半程时，两轮的指针刚好相差半圈。';
+      document.getElementById('replies').appendChild(reply);
+      button.setAttribute('aria-expanded', 'true');
+      button.textContent = '已加载全部评论';
+      button.disabled = true;
+    }, { once: true });
+  </script>
+</body>
+</html>

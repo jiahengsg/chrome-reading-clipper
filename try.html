@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>车轮为什么会倒着转？ · 格间</title>
+  <style>
+    :root {
+      --ink: #182f2e;
+      --muted: #526a65;
+      --teal: #08665e;
+      --rust: #ac4215;
+      --line: #ccd6cd;
+      --paper: #fbfaf5;
+      --serif: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.95 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    a { color: var(--teal); text-underline-offset: .25em; }
+    a:hover { color: var(--rust); }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    :target { scroll-margin-top: 1.5rem; }
+    nav, main, aside { width: min(100% - 40px, 43rem); margin-inline: auto; }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1.4em;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: .87rem;
+    }
+    nav a { text-decoration: none; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .45em;
+      margin-right: auto;
+      font: bold 1.35rem var(--serif);
+      letter-spacing: .12em;
+    }
+    .brand::before {
+      content: "";
+      width: .86em;
+      height: .86em;
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 22%, #dd6127 15%, transparent 18%);
+    }
+    header { padding-block: clamp(2.8rem, 8vw, 4.6rem) .6rem; }
+    .issue, .num { color: var(--rust); font: bold .84rem/1.5 system-ui, sans-serif; letter-spacing: .14em; }
+    h1, h2 { font-family: var(--serif); text-wrap: balance; }
+    h1 { margin: .8rem 0 1.15rem; font-size: clamp(1.65rem, 8.1vw, 3.55rem); line-height: 1.24; }
+    h2 { margin: 2.8rem 0 .9rem; font-size: clamp(1.32rem, 5vw, 1.75rem); line-height: 1.5; }
+    .num { margin-right: .8rem; vertical-align: middle; }
+    p { margin: 0 0 1em; }
+    .lead { color: #375753; font: 1.19rem/1.8 var(--serif); }
+    figure { margin: 1.6rem 0 2rem; }
+    img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    figcaption, caption { font-size: .89rem; color: var(--muted); text-align: left; line-height: 1.7; }
+    figcaption { margin-top: .72rem; }
+    figcaption b { color: var(--teal); margin-right: .6em; }
+    blockquote {
+      margin: 1.7rem 0;
+      padding: .45rem 0 .45rem 1.3rem;
+      border-left: 3px solid #d96129;
+      font: bold 1.21rem/1.8 var(--serif);
+      color: var(--teal);
+    }
+    blockquote p, aside p:last-child { margin: 0; }
+    code { font: .91em/1.75 ui-monospace, Menlo, Consolas, monospace; }
+    pre { padding: 1.25rem; overflow-x: auto; border-radius: 6px; background: #133838; color: #f5f7e9; line-height: 1.5; }
+    li { margin-bottom: .46em; }
+    li::marker { color: var(--teal); font-weight: bold; }
+    ul, ol { padding-left: 1.55em; }
+    table { width: 100%; margin: 1.65rem 0; border-collapse: collapse; font-size: clamp(.83rem, 3vw, 1rem); font-variant-numeric: tabular-nums; }
+    caption { padding-bottom: .65rem; }
+    th, td { padding: .56em .42em; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child { text-align: left; }
+    thead { background: #deebe4; }
+    .reverse { color: var(--rust); font-weight: bold; }
+    aside { margin-block: 4rem; padding: 1.5rem 0; border-block: 1px solid var(--line); font-size: .95rem; }
+    aside h2 { margin-top: 0; font-size: 1.3rem; }
+    aside strong { color: var(--teal); }
+    button {
+      border: 1px solid var(--teal);
+      background: transparent;
+      color: var(--teal);
+      font: inherit;
+      padding: .3em 1em;
+      border-radius: 2em;
+      cursor: pointer;
+    }
+    button:enabled:hover { background: var(--teal); color: white; }
+    button:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
+    #replies p { margin-top: 1em; }
+
+    @media(min-width:1050px) and (max-width:1450px) {
+      html:has([data-reading-clipper]:not([data-left])) body { padding-right: 360px }
+      html:has([data-reading-clipper][data-left]) body { padding-left: 360px }
+    }
+    @media(max-width:640px) { nav a:not(.brand) { display:none } }
+    #try { background:var(--teal); color:white; padding:.2em 1em }
+    </style>
+</head>
+<body>
+  <nav aria-label="页内导航">
+    <a href="#story" class="brand">格间</a>
+    <a href="#rates">帧率对照</a>
+    <a href="#experiment">小实验</a>
+    <a href="#comments">评论</a>
+  <button id="try" type="button">开关摘读</button></nav>
+  <main>
+    <article id="story">
+      <header>
+        <div class="issue">影像札记　/　第 01 期</div>
+        <h1>车轮为什么会倒着转？</h1>
+        <p class="lead">车子向前开，轮圈上的亮点却一步步往回退。把视频停在任意一帧，亮点的位置都没错。倒转的感觉，藏在两帧之间。</p>
+      </header>
+
+      <p>想象一只黑色圆盘，边缘贴了一枚橙色圆点。你从正面看着它顺时针匀速旋转，每秒转十圈。旁边的相机每秒拍十二张照片，每次曝光都很短，短到圆点在照片上几乎没有拖影。</p>
+      <p>先把第一张照片里圆点的位置定在十二点钟方向。按顺序看<a href="#frames">下面四帧</a>，再用手指沿最短的弧线，依次连起橙色的点。你的手指往哪边走？</p>
+
+      <figure id="frames">
+        <img width="800" height="316" alt="从帧 0 到帧 3，橙点依次出现在十二点、十点、八点和六点方向。" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20316%22%20font-family%3D%22system-ui%2Csans-serif%22%20fill%3D%22%23f9f6eb%22%3E%0A%3Ctitle%3E%E6%AF%8F%E7%A7%92%E5%8D%81%E4%BA%8C%E5%B8%A7%E4%B8%8B%EF%BC%8C%E8%BD%AE%E7%BC%98%E6%A0%87%E8%AE%B0%E7%9A%84%E5%9B%9B%E4%B8%AA%E4%BD%8D%E7%BD%AE%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22316%22%20fill%3D%22%23113e40%22%2F%3E%0A%3Ctext%20x%3D%2235%22%20y%3D%2243%22%20font-size%3D%2223%22%20fill%3D%22%23b3ddd1%22%3E%E6%AF%8F%E7%A7%92%2012%20%E5%B8%A7%3C%2Ftext%3E%0A%3Ctext%20x%3D%22764%22%20y%3D%2243%22%20font-size%3D%2223%22%20text-anchor%3D%22end%22%20fill%3D%22%23b3ddd1%22%3E%E9%A1%BA%E6%97%B6%E9%92%88%E6%AF%8F%E7%A7%92%2010%20%E5%9C%88%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M34%2065H766%22%20stroke%3D%22%2347716e%22%2F%3E%0A%3Cdefs%3E%0A%3Cg%20id%3D%22wheel%22%3E%0A%3Ccircle%20r%3D%2273%22%20fill%3D%22%23195153%22%20stroke%3D%22%23a0c8bb%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20r%3D%2263%22%20fill%3D%22none%22%20stroke%3D%22%238fbbb4%22%20stroke-width%3D%227%22%20stroke-dasharray%3D%221.1%205.497%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-75v13M0%2075v-13M75%200H62M-75%200H-62%22%20stroke%3D%22%23f7f4e9%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20r%3D%228%22%20fill%3D%22%230c3233%22%20stroke%3D%22%23c2dfd5%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20id%3D%22mark%22%3E%0A%3Cpath%20d%3D%22M0%20-12V-55%22%20stroke%3D%22%23ff9c61%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cy%3D%22-65%22%20r%3D%2212%22%20fill%3D%22%23ff9858%22%20stroke%3D%22%23ffdfbb%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fdefs%3E%0A%3Cg%20transform%3D%22translate(112%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(0)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%200%20%C2%B7%200%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(304%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(300)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%201%20%C2%B7%20300%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(496%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(240)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%202%20%C2%B7%20240%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(688%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(180)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3E%E5%B8%A7%203%20%C2%B7%20180%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E">
+        <figcaption><b>图 1</b>以正上方为 0°，沿顺时针读角度。相邻两帧相隔十二分之一秒，橙点看起来每次往回退两小时刻度。</figcaption>
+      </figure>
+
+      <section>
+        <h2 id="steps"><span class="num">01</span>一张照片能记住几圈？</h2>
+        <p>从第一张照片到第二张，圆盘实际走了 10 ÷ 12 圈，换算成角度正好是 300°。沿顺时针走 300°，终点在十点钟方向。从原位逆时针走 60°，终点也在那里。照片可以精确记录这个位置，却没有地方写下圆点绕过了哪一边。</p>
+        <p>在每对相邻帧之间都选较短的路，就会得到一次逆时针 60° 的移动。这样的移动每秒发生十二次，累计是逆时针 720°，也就是每秒倒转两圈。这种把不同运动记录成同一串样本的现象叫作<strong>混叠</strong>。</p>
+        <blockquote>
+          <p>只要两种转法在每次按下快门时恰好相差整数圈，照片里的圆点就会重合。</p>
+        </blockquote>
+        <p>把转过的圈数记在纸上，顺时针记正，逆时针记负。下面两条线从同一个零点出发。到帧 1，两者相差一圈。到帧 2，相差两圈。到帧 3，已经相差三圈。图上的距离越来越大，圆盘上的位置却次次相同。</p>
+
+        <figure id="turns">
+          <img width="800" height="410" alt="横轴为帧序号，纵轴为累计圈数。实线从零升至正 2.5 圈，虚线从零降至负 0.5 圈，四个采样时刻的差依次为零、一、二、三圈。" src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20410%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2222%22%20fill%3D%22%23183d3c%22%3E%0A%3Ctitle%3E%E5%90%8C%E6%A0%B7%E5%9B%9B%E5%B8%A7%E5%8F%AF%E4%BB%A5%E5%AF%B9%E5%BA%94%E6%AD%A3%E8%BD%AC%E4%B8%A4%E5%9C%88%E5%8D%8A%E6%88%96%E5%8F%8D%E8%BD%AC%E5%8D%8A%E5%9C%88%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22410%22%20fill%3D%22%23e9efe9%22%2F%3E%0A%3Ctext%20x%3D%2236%22%20y%3D%2244%22%3E%E7%B4%AF%E8%AE%A1%E5%9C%88%E6%95%B0%3C%2Ftext%3E%0A%3Cg%20stroke%3D%22%23bdcfc7%22%20stroke-width%3D%221.5%22%3E%0A%3Cpath%20d%3D%22M92%2080H595M92%20120H595M92%20160H595M92%20200H595M92%20240H595M92%20320H595%22%2F%3E%0A%3Cpath%20d%3D%22M92%2080V340M252%2080V340M412%2080V340M572%2080V340%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280H595%22%20stroke%3D%22%2377928a%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20text-anchor%3D%22end%22%3E%3Ctext%20x%3D%2274%22%20y%3D%2288%22%3E2.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22128%22%3E2%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22168%22%3E1.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22208%22%3E1%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22248%22%3E0.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22288%22%3E0%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22328%22%3E%E2%88%920.5%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M92%20280L572%2080%22%20fill%3D%22none%22%20stroke%3D%22%23086963%22%20stroke-width%3D%225%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280L572%20320%22%20fill%3D%22none%22%20stroke%3D%22%23b44a1a%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2211%207%22%2F%3E%0A%3Cg%20transform%3D%22translate(92%200)%22%3E%0A%3Ccircle%20cy%3D%22280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%200%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(252%200)%22%3E%0A%3Ccircle%20cy%3D%22213.33%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22293.33%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%201%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(412%200)%22%3E%0A%3Ccircle%20cy%3D%22146.67%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22306.67%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%202%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(572%200)%22%3E%0A%3Ccircle%20cy%3D%2280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22320.00%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3E%E5%B8%A7%203%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20font-weight%3D%22bold%22%20font-size%3D%2223%22%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%2289%22%20fill%3D%22%23086963%22%3E%E6%AD%A3%E8%BD%AC%202.5%20%E5%9C%88%3C%2Ftext%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%22329%22%20fill%3D%22%23ad4214%22%3E%E5%8F%8D%E8%BD%AC%200.5%20%E5%9C%88%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M572%20104V296M563%20113L572%20104L581%20113M563%20287L572%20296L581%20287%22%20fill%3D%22none%22%20stroke%3D%22%23607973%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22597%22%20y%3D%22208%22%3E%E7%9B%B8%E5%B7%AE%E6%95%B4%E6%95%B4%203%20%E5%9C%88%3C%2Ftext%3E%0A%3C%2Fsvg%3E">
+          <figcaption><b>图 2</b>实线表示已知的真实转动，虚线表示按最短路径推算的转动。从帧 0 到帧 3 只有三个时间间隔，共四分之一秒。</figcaption>
+        </figure>
+        <p>如果有人只给你四张照片，你也可以猜圆盘每秒顺时针转二十二圈。这样一来，每个间隔又多走一整圈。即使把这段匀速运动再拍上一分钟，只要相机继续按原来的节奏拍，三个答案依然都能解释照片。</p>
+      </section>
+
+      <section>
+        <h2 id="rates"><span class="num">02</span>把相机调快一点</h2>
+        <p>保持圆盘每秒十圈，试着改变帧率，也就是相机一秒钟拍下的画面数。先算出两张照片之间真实转过的角度，再减去或加上整圈，直到得到绝对值最小的角度。下表最后一列按原速播放计算，正号表示顺时针，负号表示逆时针。</p>
+        <table>
+          <caption>表 1　同一枚圆点在五种帧率下的表现</caption>
+          <thead>
+            <tr><th scope="col">每秒帧数</th><th scope="col">实际转角</th><th scope="col">最短转角</th><th scope="col">表观圈数/秒</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">10</th><td>360°</td><td>0°</td><td>0</td></tr>
+            <tr class="reverse"><th scope="row">12</th><td>300°</td><td>−60°</td><td>−2</td></tr>
+            <tr><th scope="row">20</th><td>180°</td><td>±180°</td><td>方向不定</td></tr>
+            <tr><th scope="row">24</th><td>150°</td><td>+150°</td><td>+10</td></tr>
+            <tr><th scope="row">30</th><td>120°</td><td>+120°</td><td>+10</td></tr>
+          </tbody>
+        </table>
+        <p>每秒十帧时，圆点永远待在十二点钟方向。把帧率翻倍，它就在十二点与六点之间交替出现。往左走和往右走都刚好半圈，这时靠最短路径无法分出方向。</p>
+        <p>如果事先知道圆盘最快每秒转十圈，就可以要求相机每秒拍<strong>超过二十帧</strong>。这样在任意两次相邻曝光之间，圆点走过的路程都短于半圈。这个速度上限很重要，它帮我们排除了那些偷偷多转一圈的解释。</p>
+      </section>
+
+      <section>
+        <h2 id="calculation"><span class="num">03</span>用几行代码算出方向</h2>
+        <p>把一圈写成 1，半圈就是 0.5。下面的 Python 函数先用取余运算丢掉整圈，再判断从哪一边走更近。输入真实转速和帧率，输出按最短路径得到的每秒圈数。正好相差半圈时，用 <code>None</code> 表示方向无法确定。</p>
+        <pre><code class="language-python">def apparent_speed(turns_per_second, fps):
+    step = turns_per_second % fps
+    if 2 * step == fps:
+        return None
+    if 2 * step &gt; fps:
+        step -= fps
+    return step
+
+for fps in (10, 12, 20, 24, 30):
+    print(fps, apparent_speed(10, fps))</code></pre>
+        <p>这里直接用每秒圈数做运算。每帧多走一整圈，一秒就多走 <code>fps</code> 圈，所以可以把转速对帧率取余。以每秒十二帧为例，余数是 10，大于 12 的一半。减去 12，结果是 −2，正好对应<a href="#turns">图 2 的虚线</a>。</p>
+        <p>这段代码还解释了一件有趣的事。保持每秒十二帧，把圆盘从每秒十圈加速到十一圈，画面里的倒转反而变慢了。到十二圈时它停住了。再加到十三圈，圆点就开始缓缓向前走。</p>
+      </section>
+
+      <section>
+        <h2 id="experiment"><span class="num">04</span>用纸和笔拍一段电影</h2>
+        <p>在纸上画出钟面，准备一枚硬币当作圆点。请朋友背过身去，只在你说“拍”时回头看一眼，并把硬币的位置记下来。</p>
+        <ol>
+          <li>先把硬币放在十二点，拍下起点。接着每次顺时针移动十个小时刻度，每走完一次就拍一张，连续移动三次。</li>
+          <li>把硬币放回十二点，重复同样的拍摄节奏。这一次，每次逆时针移动两个小时刻度。</li>
+          <li>把两份记录并排放好。任选一轮重做，在第一次移动的正中间多拍一张。</li>
+        </ol>
+        <p>多出来的这一张会揭开谜底。第一轮走到一半时，硬币在五点钟方向。第二轮走到一半时，硬币在十一点钟方向。原先重叠的两组记录，终于在钟面两端分开了。</p>
+        <p>换成真实车轮，读画面时还要留意两个细节。</p>
+        <ul>
+          <li><strong>重复的辐条。</strong>假如六根辐条完全相同，轮子每转 60°，图案就重复一次。跟踪一个独特的气门嘴，可以把重复周期延长到一整圈。</li>
+          <li><strong>快门打开的时间。</strong>延长曝光会让圆点拖出一段弧线。缩短曝光可以让圆点更清楚，帧与帧的间隔却可能原封不动。</li>
+        </ul>
+        <p>下次在视频里看见车轮倒转，可以先找一个只出现一次的标记，再逐帧观察。即使看清了每张照片里的位置，也别急着认定方向。纸上实验里，那张拍在两次快门之间的照片，才是区分两种走法的关键。</p>
+      </section>
+    </article>
+  </main>
+
+  <aside id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">读者评论</h2>
+    <p><strong>阿岚</strong>　我画了两个钟面，把两轮的落点涂成不同颜色，结果每一个点都叠在一起。</p>
+    <p hidden>隐藏校验词「蓝色纸风车」不应出现在可见选区。</p>
+    <button id="load" type="button" aria-controls="replies" aria-expanded="false">加载下一条评论</button>
+    <div id="replies" aria-live="polite"></div>
+  </aside>
+  <script>
+    const button = document.getElementById('load');
+    button.addEventListener('click', () => {
+      const reply = document.createElement('p');
+      reply.id = 'late-comment';
+      reply.textContent = '小满　我在钟面上加了一根红色指针，拍到半程时，两轮的指针刚好相差半圈。';
+      document.getElementById('replies').appendChild(reply);
+      button.setAttribute('aria-expanded', 'true');
+      button.textContent = '已加载全部评论';
+      button.disabled = true;
+    }, { once: true });
+  </script>
+<script>
+function toggleClipper() {
+(() => {
+  "use strict";
+
+  const ignore = [
+    "[data-reading-clipper]", "[hidden]", "[aria-hidden=true i]", "[inert]",
+    "script", "style", "noscript", "template", "svg", "canvas", "iframe", "object",
+    "nav", "menu", "footer", "dialog", "button", "input", "textarea", "select",
+    '[contenteditable=""]', "[contenteditable=true i]", "[contenteditable=plaintext-only i]",
+    "[role=navigation]", "[role=contentinfo]", "[role=button]", "[role=toolbar]",
+    "[role=menu]", "[role=dialog]", "[role=search]", "[role=textbox]",
+    ".site-header", ".site-nav", ".navbar", ".breadcrumb", ".breadcrumbs",
+    ".navheader", ".navfooter", ".pg-shout-box", "#docComments", ".votelinks", ".votearrow",
+    ".ad", ".ads", ".advert", ".advertisement", ".adsbygoogle", "[data-ad-slot]",
+    ".share-buttons", ".social-share", ".sr-only", ".ha-sr-only", ".visually-hidden", ".MathJax_Preview"
+  ].join(",");
+  const manual = [
+    "aside", "[role=complementary]", ".sidebar", "#sidebar", ".related-posts",
+    ".article-footer", ".translation-banner", ".asset-footer",
+    "#comments", ".comments", ".comments-area", ".comment", ".comment-list", ".comment-body",
+    "[id^=comment-]", "[itemprop=comment]", ".comtr", ".replies", ".reply", ".reactions"
+  ].join(",");
+  const article = "article, [role=article]";
+  const content = ".sect1, .markdown-body, [itemprop=articleBody], .post-content, .entry-content, .post-body";
+  const main = "main, [role=main]";
+  const heading = "h1,h2,h3,h4,h5,h6,[role=heading]";
+  const math = ".katex-display, .katex, mjx-container, .MathJax, math";
+  const unit = `p,pre,blockquote,figure,ul,ol,table,img,a,${heading},${math}`;
+
+  function excluded(el) {
+    if (el.matches(ignore)) return true;
+    const style = getComputedStyle(el);
+    return style.display === "none" || style.visibility === "hidden" ||
+      style.visibility === "collapse" || style.contentVisibility === "hidden";
+  }
+
+  function hiddenBranch(el) {
+    for (; el; el = el.parentElement) if (excluded(el)) return true;
+    return false;
+  }
+
+  function children(el) {
+    return Array.from(el.childNodes).filter(n =>
+      n.nodeType === 3 || (n.nodeType === 1 && !excluded(n)));
+  }
+
+  function isBlock(el) {
+    return el.matches("div,section,article,main,header,p,pre,blockquote,figure,figcaption,ul,ol,li,table,tr,hr," + heading) ||
+      /^(block|flex|grid|list-item|flow-root)$/.test(getComputedStyle(el).display);
+  }
+
+  function absolute(el, value) {
+    if (!value?.trim()) return "";
+    try {
+      const url = new URL(value, el.baseURI);
+      // Local demos should never put an absolute home directory in a chat.
+      if (url.protocol === "file:" && el.localName === "a") return value.startsWith("#") ? value : "";
+      if (/^(https?|file):$/.test(url.protocol) ||
+          (el.localName === "img" && /^(data|blob):$/.test(url.protocol)) ||
+          (el.localName === "a" && /^(mailto|tel):$/.test(url.protocol))) return url.href;
+    } catch {
+      // Keep the label if the page supplied a malformed URL.
+    }
+    return "";
+  }
+
+  function destination(url) {
+    return url.replaceAll("(", "%28").replaceAll(")", "%29");
+  }
+
+  function picture(el, images, source) {
+    const lazy = el.dataset.src || el.dataset.original || el.dataset.lazySrc;
+    const current = source || el.currentSrc || el.getAttribute("src");
+    const placeholder = /(?:^|\/)(?:spacer|pixel|blank|transparent|trans_1x1|1x1)\.(?:gif|png)(?:[?#]|$)/i;
+    const tiny = el.naturalWidth === 1 || el.naturalHeight === 1 ||
+      ["width", "height"].some(k => /^[01]$/.test(el.getAttribute(k)));
+    const useLazy = lazy && (tiny || !current || /^data:/i.test(current) || placeholder.test(current));
+    const src = (useLazy && absolute(el, lazy)) || absolute(el, current) || absolute(el, lazy);
+    if (placeholder.test(src) || (tiny && !useLazy)) return "";
+    const alt = el.alt.replace(/\s+/g, " ").trim();
+    if (!src) return alt;
+    images.push({ el, src, alt });
+    const label = alt.replace(/[\\[\]]/g, "\\$&");
+    return /^(data|blob|file):/.test(src) ? `[图片${label ? " " + label : ""}]` :
+      `![${label}](${destination(src)})`;
+  }
+
+  // Read original text nodes so indentation survives syntax highlighting.
+  // A Range can start or end in the middle of any of these nodes.
+  function literal(node, range, images) {
+    if (range && !range.intersectsNode(node)) return "";
+    if (node.nodeType === 3) {
+      const start = node === range?.startContainer ? range.startOffset : 0;
+      const end = node === range?.endContainer ? range.endOffset : node.length;
+      return node.data.slice(start, end);
+    }
+    if (node.localName === "br") return "\n";
+    if (range && node.localName === "img") return picture(node, images);
+    let result = "";
+    let afterBlock = false;
+    for (const child of children(node)) {
+      const part = literal(child, range, images);
+      if (!part) continue;
+      const block = child.nodeType === 1 && isBlock(child);
+      if ((afterBlock || block) && result && !result.endsWith("\n") && !part.startsWith("\n")) {
+        result += "\n";
+      }
+      result += part;
+      afterBlock = block;
+    }
+    return result;
+  }
+
+  function fromRange(range, images = []) {
+    if (!range || range.collapsed) return "";
+    const root = range.commonAncestorContainer;
+    if (hiddenBranch(root.nodeType === 1 ? root : root.parentElement)) return "";
+    return literal(root, range, images);
+  }
+
+  // KaTeX and MathJax can include both accessible MathML and visual glyphs.
+  function formula(el) {
+    const source = el.querySelector('annotation[encoding="application/x-tex" i]');
+    const mml = el.matches("math") ? el : el.querySelector("math");
+    let tex = source && !source.closest("[data-reading-clipper]") && literal(source).trim();
+    if (!tex && mml?.matches("math.mwe-math-element[data-mw]") && !mml.closest("[data-reading-clipper]")) {
+      try {
+        const raw = JSON.parse(mml.getAttribute("data-mw"))?.body?.extsrc;
+        if (typeof raw === "string") tex = raw.trim();
+      } catch {
+        // Fall back to the existing MathML rendering.
+      }
+    }
+    const display = el.matches('.katex-display,[display="block"],[display="true"]');
+    if (tex) return display ? `$$\n${tex}\n$$` : `$${tex}$`;
+    if (mml && !mml.closest("[data-reading-clipper]")) {
+      return mml.getAttribute("alttext") || literal(mml).trim();
+    }
+    return el.getAttribute("aria-label") || literal(el).trim();
+  }
+
+  function code(el) {
+    const value = literal(el);
+    if (!value.trim()) return "";
+    const inline = el.localName === "code";
+    let width = inline ? 1 : 3;
+    for (const run of value.matchAll(/`+/g)) width = Math.max(width, run[0].length + 1);
+    const fence = "`".repeat(width);
+    if (!inline) return fence + "\n" + value + (value.endsWith("\n") ? "" : "\n") + fence;
+    const pad = /^`|`$/.test(value) ? " " : "";
+    return fence + pad + value + pad + fence;
+  }
+
+  function list(el, images) {
+    let number = el.start;
+    return children(el).filter(n => n.localName === "li").map(li => {
+      if (li.hasAttribute("value")) number = li.value;
+      const prefix = el.localName === "ol" ? `${number++}. ` : "- ";
+      const body = contents(li, images).trim();
+      return body ? prefix + body.replace(/\n/g, "\n" + " ".repeat(prefix.length)) : "";
+    }).filter(Boolean).join("\n");
+  }
+
+  function layoutTable(el) {
+    if (el.matches("[role=presentation],[role=none]")) return true;
+    if (el.caption || el.tHead || el.rows.length !== 1 || el.matches("[role=table],[role=grid]")) return false;
+    return !Array.from(el.rows[0].cells).some(cell => cell.localName === "th") &&
+      el.querySelector("table,article,main,font br");
+  }
+
+  function table(el, images) {
+    const caption = el.caption && !excluded(el.caption) ? contents(el.caption, images).trim() : "";
+    const rows = Array.from(el.rows).filter(row => !excluded(row) && !excluded(row.parentElement))
+      .map(row => Array.from(row.cells).filter(cell => !excluded(cell)).map(cell =>
+        contents(cell, images).trim().replace(/\|/g, "\\|").replace(/\n+/g, "<br>")))
+      .filter(row => row.length);
+    const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
+    if (!width) return caption;
+    rows.splice(1, 0, Array(width).fill("---"));
+    const lines = rows.map(row => {
+      while (row.length < width) row.push("");
+      return "| " + row.join(" | ") + " |";
+    });
+    return [caption, lines.join("\n")].filter(Boolean).join("\n\n");
+  }
+
+  function contents(el, images, nodes = children(el)) {
+    let result = "";
+    let afterBlock = false;
+    for (const child of nodes) {
+      if (child.localName === "br") {
+        result += "  \n";
+        continue;
+      }
+      const text = child.nodeType === 3;
+      const value = text ? child.data.replace(/[\t\r\n ]+/g, " ") : render(child, images);
+      if (!value) continue;
+      const block = !text && isBlock(child);
+      if (block || afterBlock) {
+        if (!value.trim()) continue;
+        result = result.trimEnd();
+        if (result) result += "\n\n";
+      }
+      result += value;
+      afterBlock = block;
+    }
+    return result;
+  }
+
+  function render(el, images) {
+    if (el.matches(math)) return formula(el);
+    switch (el.localName) {
+      case "img": return picture(el, images);
+      case "pre": case "code": return code(el);
+      case "ul": case "ol": return list(el, images);
+      case "table": return layoutTable(el) ? contents(el, images) : table(el, images);
+    }
+    if (el.matches("[role=img]")) {
+      // Some diagrams expose alternate SVG objects under a single image role.
+      // Keep the URL in metadata only. Assigning img.src would start a request.
+      const svg = el.querySelector(':scope > object[type="image/svg+xml"][data]:not([data-reading-clipper])');
+      if (svg) {
+        const image = document.createElement("img");
+        image.alt = el.getAttribute("aria-label") || literal(svg);
+        return picture(image, images, svg.getAttribute("data"));
+      }
+    }
+    const raw = contents(el, images);
+    const body = raw.trim();
+    if (!body) return "";
+    if (el.matches(heading)) {
+      const level = Number(el.getAttribute("aria-level") || el.localName[1]);
+      return "#".repeat(level >= 1 && level <= 6 ? level : 2) + " " + body;
+    }
+    if (el.localName === "blockquote") return "> " + body.replace(/\n/g, "\n> ");
+    if (el.localName === "a") {
+      if (el.getAttribute("href")?.startsWith("#") && el.closest(heading)) {
+        return /^[¶#§]$/.test(body) ? "" : body;
+      }
+      const url = absolute(el, el.getAttribute("href"));
+      if (url) return `[${body}](${destination(url)})`;
+    }
+    if (el.matches("strong,b")) return "**" + body + "**";
+    if (el.matches("em,i")) return "*" + body + "*";
+    return raw;
+  }
+
+  function kind(el, images) {
+    if (el.matches(heading)) return "heading";
+    if (el.matches("pre,code")) return "code";
+    if (el.matches("ul,ol")) return "list";
+    if (el.matches("table")) return "table";
+    if (el.matches("blockquote")) return "quote";
+    if (images.length && (el.matches("figure,img") || !literal(el).trim())) return "image";
+    return "text";
+  }
+
+  // Group the title, cover image and inner content under the same article.
+  function markBody(blocks) {
+    const scores = new Map();
+    const candidates = blocks.filter(b => !b.el.closest(manual));
+    for (const { el, markdown } of candidates) {
+      const root = el.closest(article) || el.closest(content) || el.closest(main);
+      if (!root) continue;
+      const weight = root.matches(main) ? 1 : 2;
+      const previous = scores.get(root) || 0;
+      scores.set(root, previous + weight * Math.min(markdown.length, 2000));
+    }
+    let best = 0;
+    let chosen = document.body;
+    for (const [root, score] of scores) {
+      if (score > best) {
+        best = score;
+        chosen = root;
+      }
+    }
+    for (const block of candidates) {
+      const { el } = block;
+      const header = el.closest("header");
+      const intro = header && header.parentElement === chosen.parentElement &&
+        (header.parentElement.matches(main) || header.querySelector("h1"));
+      const pageTitle = el.matches("h1") && !el.closest(article) && el.closest(main) === chosen.closest(main);
+      block.auto = chosen.contains(el) || pageTitle || Boolean(intro);
+    }
+  }
+
+  function collect() {
+    const blocks = [];
+    function add(el, nodes, prefix = "") {
+      const images = [];
+      const markdown = (nodes ? contents(el, images, nodes) : render(el, images)).trim();
+      if (markdown) blocks.push({ el, markdown: prefix + markdown, auto: false, kind: kind(el, images), images });
+    }
+
+    function visit(el) {
+      if (el.matches("table#hnmain") && el.querySelector(".fatitem,.comment-tree")) {
+        for (const item of el.querySelectorAll(".fatitem .titleline, .fatitem .toptext, .comtr .commtext")) {
+          if (hiddenBranch(item)) continue;
+          const author = item.closest(".comtr")?.querySelector('.comhead a[href^="user?id="]');
+          const name = author && !hiddenBranch(author) && literal(author).trim();
+          add(item, null, name ? `**${name}**\n\n` : "");
+        }
+        return;
+      }
+      if (el.localName === "table" && /(^|\.)paulgraham\.com$/.test(document.location?.hostname) && el.querySelector("img[usemap]")) {
+        const story = el.querySelector("td > img[alt] ~ font");
+        if (story && !hiddenBranch(story)) {
+          const title = story.parentElement.querySelector("img[alt]");
+          if (!hiddenBranch(title) && title.alt.trim()) {
+            blocks.push({ el: title, markdown: "# " + title.alt.trim(), auto: true, kind: "heading", images: [] });
+          }
+          for (let node = story; node; node = node.nextElementSibling) {
+            if (!excluded(node)) visit(node);
+          }
+          return;
+        }
+      }
+      if (el.localName === "table" && layoutTable(el)) {
+        for (const row of el.rows) {
+          if (excluded(row) || excluded(row.parentElement)) continue;
+          for (const cell of row.cells) if (!excluded(cell)) visit(cell);
+        }
+        return;
+      }
+      if (el.matches("ul,ol") && el.matches(manual)) {
+        children(el).filter(n => n.localName === "li").forEach(visit);
+        return;
+      }
+      if (el.matches(unit)) return add(el);
+      const nodes = children(el);
+      const elements = nodes.filter(n => n.nodeType === 1);
+      const ownText = nodes.some(n => n.nodeType === 3 && n.data.trim());
+      const hasBlocks = elements.some(isBlock);
+      if (!ownText && (hasBlocks || el.matches("body,main,article,section,header"))) {
+        elements.forEach(visit);
+        return;
+      }
+      // Bare text needs its parent as the selection target. Keep surrounding
+      // block siblings separate, without rendering any child twice.
+      if (ownText && hasBlocks) {
+        const inline = n => n.nodeType === 3 ? n.data.trim() : !isBlock(n);
+        const first = nodes.findIndex(inline);
+        const last = nodes.findLastIndex(inline);
+        nodes.slice(0, first).filter(n => n.nodeType === 1).forEach(visit);
+        add(el, nodes.slice(first, last + 1));
+        nodes.slice(last + 1).filter(n => n.nodeType === 1).forEach(visit);
+        return;
+      }
+      add(el);
+    }
+    if (document.body && !excluded(document.documentElement) && !excluded(document.body)) visit(document.body);
+    markBody(blocks);
+    return blocks;
+  }
+
+  globalThis.ReadingExtract = { collect, fromRange };
+})();
+
+(() => {
+  'use strict';
+
+  // A paste target can pick just one representation. Put the full Markdown
+  // in plain text, embed images in HTML, and offer one PNG to file inputs.
+  const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+  function raster(image, src) {
+    const w = image.naturalWidth, h = image.naturalHeight;
+    if (!w || !h) throw Error('empty image');
+    // An SVG with just a viewBox may report a tiny default intrinsic size.
+    const vector = /^data:image\/svg\+xml|\.svg(?:[?#]|$)/i.test(src);
+    const scale = Math.min(vector ? 1440 / w : 1, 1800 / w, 2600 / h);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    ctx.getImageData(0, 0, 1, 1); // Reject a canvas Chrome disallows reading.
+    return canvas;
+  }
+
+  async function load({el, src}, timeout) {
+    if (el.complete && (el.currentSrc || el.src) === src) {
+      try { return raster(el, src); } catch { /* Try a public CORS-enabled image. */ }
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    img.src = src;
+    let timer;
+    try {
+      await Promise.race([img.decode(), new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error('timeout')), timeout);
+      })]);
+      return raster(img, src);
+    } finally {
+      clearTimeout(timer);
+      img.removeAttribute('src');
+    }
+  }
+
+  function asPNG(canvas) {
+    return new Promise((resolve, reject) => canvas.toBlob(blob =>
+      blob ? resolve(blob) : reject(Error('无法生成图片')), 'image/png'));
+  }
+
+  function sheet(images) {
+    if (images.length === 1) return images[0].canvas;
+    const width = Math.max(640, ...images.map(i => i.canvas.width));
+    const height = images.reduce((n, i) => n + i.canvas.height + 54, 0);
+    const scale = Math.min(1, 7800 / height);
+    const result = document.createElement('canvas');
+    result.width = Math.ceil(width * scale);
+    result.height = Math.ceil(height * scale);
+    const ctx = result.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.font = 'bold 21px system-ui';
+    let y = 0;
+    for (const {canvas, index} of images) {
+      ctx.fillStyle = '#175749';
+      ctx.fillText('图 ' + index, 12, y + 31);
+      ctx.drawImage(canvas, (width - canvas.width) / 2, y + 42);
+      y += canvas.height + 54;
+    }
+    return result;
+  }
+
+  function plain(blocks) {
+    return blocks.map(b => b.markdown).join('\n\n');
+  }
+
+  async function textOnly(text) {
+    if (navigator.clipboard) return navigator.clipboard.writeText(text);
+    // Non-HTTPS pages have no async Clipboard API.
+    const input = document.createElement('textarea');
+    input.value = text;
+    input.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    input.setAttribute('data-reading-clipper', '');
+    document.body.append(input);
+    try {
+      input.select();
+      if (!document.execCommand('copy')) throw Error('无法复制');
+    } finally { input.remove(); }
+  }
+
+  async function copy(blocks, mode) {
+    const text = plain(blocks);
+    const pictures = blocks.flatMap(b => b.images);
+    if (mode === 'text' || !pictures.length) {
+      await textOnly(text);
+      return pictures.length ? '已复制文字和可用的图片链接。' : '已复制文字。';
+    }
+    if (!navigator.clipboard?.write) {
+      if (mode === 'images') return '此页不支持复制图片，请在 HTTPS 网页使用。';
+      await textOnly(text);
+      return '此页不支持复制图片，已复制文字和图片链接。';
+    }
+    // Bound the amount of decoded image data kept in memory on very long posts.
+    const images = [];
+    const deadline = performance.now() + 9000;
+    let area = 0;
+    for (const [i, picture] of pictures.slice(0, 12).entries()) {
+      const remaining = deadline - performance.now();
+      if (area > 12000000 || remaining <= 0) break;
+      try {
+        const canvas = await load(picture, Math.min(4500, remaining));
+        images.push({picture, canvas, index: i + 1});
+        area += canvas.width * canvas.height;
+      } catch { /* The matching Markdown remains in the text. */ }
+    }
+    const missing = pictures.length - images.length;
+    if (!images.length) {
+      if (mode === 'images') return '图片无法读取。可试试右键复制原图。';
+      await textOnly(text);
+      return '图片无法读取，已复制文字和可用的图片链接。';
+    }
+    const data = {'image/png': await asPNG(sheet(images))};
+    if (mode === 'mixed') {
+      const byPicture = new Map(images.map(i => [i.picture, i]));
+      const html = blocks.map(b => {
+        const tags = b.images.map(p => {
+          const item = byPicture.get(p);
+          return item ? '<img alt="' + escape(p.alt) + '" src="' + item.canvas.toDataURL() + '">' : '';
+        }).join('');
+        return '<div style="white-space:pre-wrap">' + escape(b.markdown) + '</div>' + tags;
+      }).join('<br>');
+      data['text/plain'] = new Blob([text], {type:'text/plain'});
+      data['text/html'] = new Blob([html], {type:'text/html'});
+    }
+    await navigator.clipboard.write([new ClipboardItem(data)]);
+    const label = mode === 'mixed' ? '已复制文字和 ' : '已复制 ';
+    const note = missing ? '，另有 ' + missing + ' 张未复制，可分批选择或右键复制原图。'
+      : mode === 'mixed' ? '。粘贴后若缺图或文字，可单独补复制。' : '。';
+    return label + images.length + ' 张图' + (images.length > 1 ? '（PNG 已拼合）' : '') + note;
+  }
+
+  globalThis.ReadingCopy = {plain, copy};
+})();
+
+(() => {
+  'use strict';
+  if (globalThis.dismissReadingClipper) {
+    globalThis.dismissReadingClipper();
+    return;
+  }
+
+  const {collect, fromRange} = globalThis.ReadingExtract;
+  const {copy, plain} = globalThis.ReadingCopy;
+  const startingRange = selectedRange();
+  const host = document.createElement('div');
+  host.setAttribute('data-reading-clipper', '');
+  const root = host.attachShadow({mode: 'open'});
+  const listeners = new AbortController();
+  const {signal} = listeners;
+  const marks = new CSSStyleSheet();
+  marks.replaceSync(`
+    [data-rc-picked] {
+      outline: 1px solid #15957570 !important; outline-offset: 2px !important;
+      box-shadow: -5px 0 #0f9574, inset 0 0 0 100vmax #40c99c12 !important;
+    }
+    [data-rc-hover], [data-rc-hover] * {cursor: pointer !important}
+    [data-rc-hover] { outline: 2px solid #158567 !important; outline-offset: 3px !important }
+    [data-rc-picked][data-rc-hover] { outline-color: #d27e32 !important }
+    ::highlight(reading-clipper-selection) { background: #ffe39e; color:#302b1a }
+  `);
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, marks];
+  const style = new CSSStyleSheet();
+  style.replaceSync(`
+    :host {all:initial!important;position:fixed!important;z-index:2147483647!important;
+      top:16px!important;right:16px!important;display:block!important;color-scheme:light!important}
+    :host([data-left]) {left:16px!important;right:auto!important}
+    * {box-sizing:border-box}
+    [hidden] {display:none!important}
+    section {display:flex;flex-direction:column;width:min(340px, 100vw - 32px);max-height:calc(100dvh - 32px);
+      overflow:auto;border:1px solid #d5ded8;border-radius:17px;background:#fff;
+      box-shadow:0 10px 48px #0c342927,0 2px 6px #0e352314;color:#193d36;
+      font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+      color-scheme:light;letter-spacing:0;text-align:left;overscroll-behavior:contain}
+    header, .row, .sub, .line, .meta, .main {display:flex;align-items:center}
+    header {padding:13px 13px 10px 17px;gap:5px}
+    strong {font-size:17px;letter-spacing:1px;margin-left:4px;font-weight:700}
+    svg {width:17px;height:17px;display:block;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;
+      stroke-linecap:round;stroke-linejoin:round}
+    header>svg {width:25px;height:25px;background:#116654;padding:4px;border-radius:7px;color:#fff}
+    button {font:inherit;display:inline-flex;align-items:center;justify-content:center;color:inherit;
+      border:0;border-radius:8px;padding:6px 9px;background:none;cursor:pointer;gap:6px;white-space:nowrap}
+    button:disabled {opacity:.46;cursor:default}
+    button:not(:disabled):hover {background:#eaf2ef;color:#085d4b}
+    button:focus-visible {outline:2px solid #1e9376;outline-offset:-2px}
+    button.icon {height:28px;width:28px;padding:0;color:#516760;flex:none}
+    .spacer {flex:1}
+    .row {margin:3px 16px 0;gap:6px;font-size:13px}
+    .row button {background:#f0f5f2;flex:1;padding:7px}
+    .row button:not(:disabled):hover, .sub button:not(:disabled):hover {background:#deefe7}
+    p {margin:0}
+    .help {padding:10px 17px 14px;color:#536b64;font-size:12px}
+    .meta {margin:0 16px;border-top:1px solid #e2ebe6;padding:11px 0 9px;gap:4px}
+    .meta b {font-variant-numeric:tabular-nums;color:#126854;font-size:14px}
+    .meta span {font-size:12px;color:#5c716a}
+    .meta button {color:#136c56;font-size:13px;margin-left:auto;padding:4px 5px}
+    .list {margin:0 15px 12px;min-height:min(100px,22vh);max-height:42vh;overflow:auto;
+      overscroll-behavior:contain;border:1px solid #dce6e1;border-radius:9px;background:#f8faf9}
+    .line {gap:5px;padding:9px 6px 9px 11px;align-items:flex-start}
+    .line+.line {border-top:1px solid #e0e8e4}
+    .line pre {flex:1;margin:3px 0;overflow-wrap:anywhere;min-width:0;white-space:pre-wrap;
+      font:12px/1.65 ui-monospace,"PingFang SC",monospace;color:#27463e}
+    .line .icon {width:24px;height:24px}
+    .line .icon svg {width:14px}
+    .main {margin:0 16px;gap:6px}
+    .primary {background:#116654;color:#fff;height:41px;flex:1;font-weight:600}
+    button.primary:not(:disabled):hover {background:#095443;color:#fff}
+    .sub {margin:6px 16px 0;gap:6px;font-size:13px}
+    .sub button {flex:1;border:1px solid #dbe4e0}
+    output {margin:10px 17px 15px;font-size:12px;color:#587068;display:block;min-height:18px}
+    output[data-notice] {color:#0b604e;font-weight:500}
+    .compact {width:auto;border-radius:14px}
+    .compact header {padding:8px 10px 8px 12px}
+    .compact > :not(header),.compact .move {display:none}
+  `);
+  root.adoptedStyleSheets = [style];
+
+  // Only local labels and textContent enter the panel. Never replay page HTML.
+  function make(parent, tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    parent.append(el);
+    return el;
+  }
+  const paths = {
+    book: 'M4 5q4-2 8 1 4-3 8-1v14q-4-2-8 1-4-3-8-1ZM12 6v14',
+    move: 'M3 12h18M7 8l-4 4 4 4m10-8 4 4-4 4',
+    close: 'M6 6l12 12M18 6 6 18', shrink: 'M5 12h14', expand:'M5 12h14M12 5v14',
+    copy: 'M8 8h12v13H8zM15 5V3H3v13h2', down: 'M6 9l6 6 6-6', up:'M6 15l6-6 6 6',
+    scan: 'M4 9a8 8 0 1 1 0 7M4 4v5h5', select:'M4 6h16M4 12h16M4 18h9'
+  };
+  function icon(parent, name) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('aria-hidden','true');
+    const path = document.createElementNS(ns,'path');
+    path.setAttribute('d',paths[name]);
+    svg.append(path);
+    parent.append(svg);
+    return path;
+  }
+  function button(parent, label, handler, symbol, cls) {
+    const btn = make(parent,'button',cls);
+    btn.type = 'button';
+    btn.title = label;
+    btn.setAttribute('aria-label',label);
+    if (symbol) icon(btn,symbol);
+    if (!cls?.includes('icon')) make(btn,'span','',label);
+    btn.addEventListener('click',handler);
+    return btn;
+  }
+  const panel = make(root,'section');
+  panel.lang = 'zh-CN';
+  panel.setAttribute('aria-label','摘读');
+  const head = make(panel,'header');
+  icon(head,'book');
+  make(head,'strong','','摘读');
+  const mini = make(head,'span');
+  make(head,'div','spacer');
+  button(head,'换到另一侧',()=>host.toggleAttribute('data-left'),'move','icon move');
+  const fold = button(head,'收起面板',()=>{
+    const small = panel.classList.toggle('compact');
+    fold.title = small ? '展开面板' : '收起面板';
+    fold.setAttribute('aria-label',fold.title);
+    fold.querySelector('path').setAttribute('d', paths[small ? 'expand' : 'shrink']);
+    mini.hidden = !small;
+  },'shrink','icon');
+  mini.hidden = true;
+  button(head,'退出摘读 (Esc)',close,'close','icon');
+  const row = make(panel,'div','row');
+  button(row,'选正文',()=>scan(true),'select');
+  button(row,'重新识别',()=>scan(false),'scan').title = '重新识别新加载的内容，保留已选段落';
+  button(row,'清空',()=>{ picked.clear(); render(); });
+  make(panel,'p','help','点击段落可选中或取消，拖选可只摘几句话。');
+  const meta = make(panel,'div','meta');
+  const count = make(meta,'b');
+  const stats = make(meta,'span');
+  const preview = button(meta,'预览',()=>{
+    list.hidden = !list.hidden;
+    preview.setAttribute('aria-expanded',String(!list.hidden));
+    preview.querySelector('span').textContent = list.hidden ? '预览' : '收起';
+    preview.querySelector('path').setAttribute('d',paths[list.hidden ? 'down' : 'up']);
+    render();
+  },'down');
+  preview.setAttribute('aria-expanded','false');
+  const list = make(panel,'div','list');
+  list.hidden = true;
+  const main = make(panel,'div','main');
+  const mixed = button(main,'复制图文',()=>write('mixed'),'copy','primary');
+  const sub = make(panel,'div','sub');
+  const text = button(sub,'文字和图片链接',()=>write('text'));
+  const images = button(sub,'只复制图片',()=>write('images'));
+  const status = make(panel,'output');
+  status.setAttribute('aria-live','polite');
+
+  const picked = new Set();
+  let blocks = new Map();
+  let hover, busy = false;
+
+  function selectedRange() {
+    const selection = getSelection();
+    if (!selection?.rangeCount || selection.isCollapsed) return;
+    const r = selection.getRangeAt(0);
+    if (r.commonAncestorContainer.getRootNode() !== document) return;
+    return r.cloneRange();
+  }
+
+  function scan(reset) {
+    const all = collect();
+    blocks = new Map(all.map(b=>[b.el,b]));
+    const previous = [...picked];
+    previous.forEach(b=>b.el?.removeAttribute('data-rc-picked'));
+    picked.clear();
+    if (reset) {
+      for (const b of all) if (b.auto) picked.add(b);
+    } else {
+      for (const old of previous) {
+        const current = old.range ? old : blocks.get(old.el);
+        if (current) picked.add(current);
+      }
+    }
+    render(reset ? '' : '已重新识别页面，点击新段落即可加入。');
+  }
+
+  function ordered() {
+    const anchor = b=>b.range?.startContainer || b.el;
+    return [...picked].sort((a,b)=>{
+      if (a.range && b.range) return a.range.compareBoundaryPoints(Range.START_TO_START,b.range);
+      return anchor(a).compareDocumentPosition(anchor(b)) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+    });
+  }
+  function message(value) {
+    status.textContent = value || '内容在本机处理，由你粘贴到对话框。';
+    status.toggleAttribute('data-notice',!!value);
+  }
+  function render(note) {
+    const selected = ordered();
+    const n = selected.reduce((sum,b)=>sum+b.images.length,0);
+    for (const b of blocks.values()) b.el.toggleAttribute('data-rc-picked',picked.has(b));
+    if (CSS.highlights) {
+      const highlight = new Highlight();
+      selected.forEach(b=>{ if (b.range) highlight.add(b.range); });
+      CSS.highlights.set('reading-clipper-selection',highlight);
+    }
+    count.textContent = mini.textContent = selected.length + ' 段';
+    stats.textContent = '· ' + plain(selected).length.toLocaleString() + ' 字符 · ' + n + ' 图';
+    mixed.querySelector('span').textContent = n ? '复制图文' : '复制文字';
+    mixed.setAttribute('aria-label',mixed.title = mixed.querySelector('span').textContent);
+    text.disabled = mixed.disabled = busy || !selected.length;
+    images.disabled = busy || !n;
+    sub.hidden = !n;
+    preview.disabled = !selected.length && list.hidden;
+    list.replaceChildren();
+    if (!list.hidden) {
+      if (!selected.length) make(list,'p','help','点击网页上的一段文字，或用鼠标划选。');
+      for (const block of selected) {
+        const item = make(list,'div','line');
+        make(item,'pre','',block.markdown);
+        button(item,'移除此段',()=>{picked.delete(block); render();},'close','icon');
+      }
+    }
+    message(note);
+  }
+
+  async function write(mode) {
+    if (busy || !picked.size) return;
+    busy = true;
+    const selection = ordered();
+    render(mode === 'text' ? '正在复制…' : '正在准备内容，请保持当前标签页打开。');
+    let note;
+    try { note = await copy(selection,mode); }
+    catch { note = '复制失败，请保持本页在前台重试，或单独复制文字。'; }
+    busy = false;
+    if (!signal.aborted) render(note);
+  }
+
+  function addRange(range) {
+    const images = [];
+    const markdown = fromRange(range, images);
+    if (!markdown.trim()) return false;
+    // Selecting part of an auto-picked paragraph replaces that paragraph.
+    for (const b of picked) {
+      const overlaps = b.range
+        ? range.compareBoundaryPoints(Range.END_TO_START,b.range) < 0 &&
+          range.compareBoundaryPoints(Range.START_TO_END,b.range) > 0
+        : range.intersectsNode(b.el);
+      if (overlaps) picked.delete(b);
+    }
+    picked.add({range, markdown, images});
+    getSelection().removeAllRanges();
+    render('已摘取划选文字。可在预览中移除。');
+    return true;
+  }
+
+  function targetBlock(event) {
+    if (event.target === host || event.altKey || event.ctrlKey || event.metaKey) return;
+    for (const el of event.composedPath()) {
+      if (el.isContentEditable || el.matches?.('button,input,textarea,select,[role=button]')) return;
+      if (blocks.has(el)) return blocks.get(el);
+    }
+  }
+  function setHover(el) {
+    if (hover === el) return;
+    hover?.removeAttribute('data-rc-hover');
+    hover = el;
+    hover?.setAttribute('data-rc-hover','');
+  }
+  function on(type,handler) {
+    window.addEventListener(type,handler,{capture:true,signal});
+  }
+  function close() {
+    listeners.abort();
+    setHover();
+    for (const b of picked) b.el?.removeAttribute('data-rc-picked');
+    CSS.highlights?.delete('reading-clipper-selection');
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s=>s!==marks);
+    host.remove();
+    delete globalThis.dismissReadingClipper;
+  }
+  globalThis.dismissReadingClipper = close;
+  document.documentElement.append(host);
+  on('keydown',e=>{ if (e.key==='Escape') close(); });
+  on('mouseover',e=>setHover(targetBlock(e)?.el));
+  on('pagehide',close);
+  let dragged = false;
+  on('mousedown',()=>{dragged=false;});
+  on('mouseup',e=>{
+    if (e.button || e.target===host || e.target.isContentEditable || e.ctrlKey || e.metaKey) return;
+    const range = selectedRange();
+    if (range) dragged = addRange(range);
+  });
+  on('click',e=>{
+    if (e.target===host) return;
+    const b = targetBlock(e);
+    if (!b && !dragged) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (dragged) { dragged=false; return; }
+    if (!picked.delete(b)) {
+      for (const other of picked) if (other.range?.intersectsNode(b.el)) picked.delete(other);
+      picked.add(b);
+    }
+    render();
+  });
+  scan(!startingRange);
+  if (startingRange && !addRange(startingRange)) scan(true);
+})();
+
+}
+document.getElementById('try').addEventListener('click', toggleClipper);
+toggleClipper();
+</script>
+</body>
+</html>

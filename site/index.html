@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading Clipper · 摘读</title>
+  <meta name="description" content="A free Chrome extension to pick text, images and code from a webpage and paste them into your AI chat. Try it here without installing.">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="preload" href="assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="copy.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 9a8 8 0 1 1 0 6"/></symbol>
+  </svg>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="#top"><img width="30" height="30" src="assets/icon.png" alt=""><span data-zh="摘读">Reading Clipper</span></a>
+      <div class="sections">
+        <a href="#demo" data-zh="试读">Demo</a>
+        <a href="#install" data-zh="安装">Install</a>
+        <a href="#faq" data-zh="常见问题">FAQ</a>
+      </div>
+      <div class="tools">
+        <a href="https://github.com/jiahengsg/chrome-reading-clipper">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <button id="language" lang="zh-CN"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="EN">中文</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="intro">
+        <h1><span data-zh="摘读">Reading</span> <em data-zh="Reading Clipper">Clipper</em><span class="period">.</span></h1>
+        <p data-zh="挑几段文字、一张图或一段代码，按原文顺序复制，和 AI 一起读。">Pick the paragraphs, images, and code you want to read with AI. Copy them in page order, all at once.</p>
+        <div class="actions">
+          <a class="btn primary" href="#demo"><span data-zh="试一试">Try the demo</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="btn" href="#install" data-zh="本地安装">Install locally</a>
+        </div>
+        <small data-zh="Chrome 扩展 · 免费开源 · 本地处理">Chrome extension · Free &amp; open source · Runs locally</small>
+      </div>
+      <img class="bird" src="assets/kingfisher.webp" width="1120" height="747" alt="" fetchpriority="high">
+    </section>
+
+    <section id="demo">
+      <div class="section-head">
+        <div>
+          <h2 data-zh="试着摘一段">Try a clip</h2>
+          <p data-zh="点击图片、段落或代码来选择，再点一次取消。无需安装。">Click any image, paragraph, or code block to add or remove it. No install needed.</p>
+        </div>
+        <button class="quiet" id="restart"><svg aria-hidden="true"><use href="#reset"/></svg><span data-zh="重置">Reset</span></button>
+      </div>
+      <div class="stage">
+        <div class="window">
+          <div class="bar">
+            <span class="dots" aria-hidden="true"></span>
+            <span data-zh="示例文章">Sample article</span>
+          </div>
+          <div class="spread">
+            <article>
+              <h3><button class="pick" id="heading" aria-pressed="false" data-zh="为什么远山看起来是蓝色的？">Why do distant mountains look blue?</button></h3>
+              <button class="pick picture" aria-pressed="true" id="figure">
+                <img src="assets/mountains.webp" width="1392" height="464" alt="Blue ridges beyond a forest lake at sunset">
+              </button>
+              <p><button class="pick" id="passage" aria-pressed="true" data-zh="山越远，你和山之间的空气就越多。空气把蓝色的阳光散射到你眼中，给远处的树林蒙上一层淡蓝色。">The farther away a ridge is, the more air lies between you and the trees. That air scatters blue sunlight toward your eyes, lending the distant forest a blue tint.</button></p>
+              <p><button class="pick" aria-pressed="false" data-zh="画家把这种现象叫作空气透视。画风景时，可以让远处的山脊逐渐接近天空的颜色。">Painters call this aerial perspective. To draw a landscape, blend each ridge a little closer to the color of the sky.</button></p>
+              <button class="pick snippet" id="snippet" aria-pressed="false"><code><b>const</b> ridge = mix(forest, sky, haze);</code></button>
+            </article>
+            <aside>
+              <div class="panel-title">
+                <img src="assets/icon.png" alt="" width="25" height="25">
+                <strong data-zh="摘读">Reading Clipper</strong>
+              </div>
+              <div class="summary">
+                <span id="count" aria-live="polite"></span>
+                <button class="quiet" id="all"></button>
+              </div>
+              <ol id="preview"></ol>
+              <div class="panel-actions">
+                <button class="btn primary" id="copy-clip"><svg aria-hidden="true"><use href="#copy"/></svg><span></span></button>
+                <button class="quiet" id="copy-text" data-zh="只复制文字">Copy as text</button>
+                <p role="status" id="result"></p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+      <noscript>Enable JavaScript to try clipping. 请启用 JavaScript 试用摘读。</noscript>
+    </section>
+
+    <section class="info" id="install">
+      <div>
+        <h2 data-zh="安装到 Chrome">Install in Chrome</h2>
+        <p data-zh="目前提供本地安装，扩展面板为简体中文。">Install from source. The extension panel is currently in Simplified Chinese.</p>
+        <a class="btn primary" href="https://github.com/jiahengsg/chrome-reading-clipper/archive/refs/heads/main.zip">
+          <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载源码 ZIP">Download ZIP</span>
+        </a>
+      </div>
+      <ol class="steps">
+        <li><strong data-zh="解压下载的文件">Unzip the download</strong><p data-zh="Chrome 会从这里读取文件，请把文件夹放在可以长期保留的位置。">Keep the folder somewhere permanent. Chrome will load the extension directly from it.</p></li>
+        <li><strong data-zh="开启开发者模式">Turn on Developer mode</strong><p data-zh="在 Chrome 地址栏打开下面的地址，再打开右上角的开关。">Open this address in Chrome and flip the switch in the top right.</p>
+          <button class="address"><code>chrome://extensions/</code><svg aria-hidden="true"><use href="#copy"/></svg></button><span id="address-note" role="status"></span>
+        </li>
+        <li><strong data-zh="加载 extension 文件夹">Load the extension folder</strong><p data-zh="点「加载已解压的扩展程序」，选择解压目录里的 extension 文件夹。在文章页点击工具栏里的摘读图标就能开始。">Click “Load unpacked” and choose the extension folder inside the download. Open an article and click the Reading Clipper icon.</p></li>
+      </ol>
+    </section>
+
+    <section class="info" id="faq">
+      <h2 data-zh="常见问题">Questions</h2>
+      <div class="questions">
+        <details>
+          <summary data-zh="能只选一句话吗？">Can I clip just one sentence?</summary>
+          <p data-zh="可以。先划选文字再打开插件，或者在已选段落里划出想要的那句话。点「预览」就能检查顺序、链接和代码格式。">Yes. Highlight a sentence before opening the extension, or drag across a selected paragraph to keep just those words. Preview your selection to check the order, links, and code formatting.</p>
+        </details>
+        <details>
+          <summary data-zh="为什么粘贴后只有文字或只有图片？">Why did only the text or the image paste?</summary>
+          <p data-zh="ChatGPT、Claude 和 Codex 等应用会自己决定接收哪些格式。发送前请确认文字和图片都在。缺图时用「只复制图片」，缺文字时用「文字和图片链接」补一次。">Apps like ChatGPT, Claude, and Codex choose which clipboard formats to accept. Check before sending. If something is missing, use the extension’s separate image or text button to paste it in a second step.</p>
+        </details>
+        <details>
+          <summary data-zh="摘读会把文章发给谁？">Where does my selection go?</summary>
+          <p data-zh="选区保存在当前页面里，点击复制才写入剪贴板。摘读不会上传文章或替你发送消息。复制图片时，浏览器有时需要从原地址重新读取图片。分享前请留意链接里有没有私密信息。">Your selection stays on the page until you copy it to your clipboard. Reading Clipper never uploads the article or sends a message. Your browser may fetch an image again from its original address. Review private links before sharing.</p>
+        </details>
+        <details>
+          <summary data-zh="快捷键是什么？">Is there a keyboard shortcut?</summary>
+          <p data-zh="在 Mac 上按 Option + Shift + U，在 Windows 和 Linux 上按 Alt + Shift + U。按 Esc 退出，或在 chrome://extensions/shortcuts 修改快捷键。">Press Option + Shift + U on Mac or Alt + Shift + U on Windows and Linux. Press Esc to close the panel. You can change the shortcut at chrome://extensions/shortcuts.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" width="24" height="24" alt=""><span data-zh="摘读">Reading Clipper</span></a>
+    <a href="https://github.com/jiahengsg/chrome-reading-clipper/blob/main/LICENSE" data-zh="MIT 许可证">MIT License</a>
+    <a href="https://github.com/jiahengsg/chrome-reading-clipper">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+  </footer>
+</body>
+</html>

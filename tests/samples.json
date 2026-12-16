@@ -1,0 +1,74 @@
+[
+  {
+    "url": "https://www.ruanyifeng.com/blog/2018/02/docker-tutorial.html",
+    "type": "中文博客 · 图文长文",
+    "needle": "软件开发最大的麻烦事之一",
+    "check": "从首图选到环境配置一节，再加选 hello-world 实例。检查图片位置和命令换行，跳过中间章节及文末评论。"
+  },
+  {
+    "url": "https://www.paulgraham.com/makersschedule.html",
+    "type": "英文随笔 · 传统单栏",
+    "needle": "Meetings cost them more",
+    "check": "整篇复制，检查开头、末段和致谢是否连贯，排除底部各语言的翻译链接。"
+  },
+  {
+    "url": "https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Guides/Caching",
+    "type": "中文文档 · 多级标题",
+    "needle": "私有缓存是绑定到特定客户端的缓存",
+    "check": "选取私有缓存和共享缓存两节，检查 Cache-Control: private 单独成行，侧栏目录不重复混入。"
+  },
+  {
+    "url": "https://docs.python.org/3/tutorial/controlflow.html",
+    "type": "英文教程 · 交互式代码",
+    "needle": "to avoid excessive indentation",
+    "check": "复制第一个 if 示例，核对 >>>、续行提示符、分支缩进和比较符号，最后一行输出应独立保留。"
+  },
+  {
+    "url": "https://www.postgresql.org/docs/current/datatype-numeric.html",
+    "type": "英文参考文档 · 数据表",
+    "needle": "selectable-precision decimals",
+    "check": "复制 Numeric Types 表，检查四列表头与数据对齐，smallint 行的 2 bytes 和带正负号的范围没有串列。"
+  },
+  {
+    "url": "https://en.wikipedia.org/wiki/Normal_distribution",
+    "type": "英文百科 · 数学公式",
+    "needle": "unit normal distribution",
+    "check": "选取标准正态分布的首段及密度公式，检查希腊字母、分式、根号和指数可辨，同一公式只出现一次。"
+  },
+  {
+    "url": "https://news.ycombinator.com/item?id=8863",
+    "type": "英文论坛 · 嵌套回复",
+    "needle": "I have a few qualms",
+    "check": "多选 BrandonM 的首条评论和 dhouston 的直接回复，核对作者、先后顺序和分段，排除其他回复及折叠控件。"
+  },
+  {
+    "url": "https://github.com/psf/requests",
+    "type": "GitHub README · 项目主页",
+    "needle": "Requests allows you to send",
+    "check": "从 README 简介复制到安装说明，核对 Python 示例和安装命令分块，排除仓库文件列表及登录菜单。"
+  },
+  {
+    "url": "https://www.hello-algo.com/chapter_sorting/merge_sort/",
+    "type": "中文教材 · 算法图解",
+    "needle": "将长数组的排序问题",
+    "check": "截取划分和合并两个步骤及其配图，检查列表顺序和图注，排除左侧章节树。"
+  },
+  {
+    "url": "https://go.dev/blog/slices-intro",
+    "type": "英文技术博客 · 连续配图",
+    "needle": "a descriptor of an array segment",
+    "check": "选取 Slice internals 开头到 s = s[2:4] 后的配图，核对三幅图各出现一次，并与对应说明交错排列。"
+  },
+  {
+    "url": "https://zh.javascript.info/event-delegation",
+    "type": "中文教程 · HTML 与 JavaScript",
+    "needle": "以查看事件实际发生的位置",
+    "check": "分别选取高亮单元格的任务说明和含有 highlight(target) 的点击处理代码，检查 <td> 原样可读、中文注释保留，中间未选内容不混入。"
+  },
+  {
+    "url": "https://ciechanow.ski/mechanical-watch/",
+    "type": "英文长文 · 交互演示",
+    "needle": "change your viewing angle",
+    "check": "选取开篇演示前后的文字，再加选发条小孔的说明，检查段落顺序，排除操作控件，并单独记录交互图能否复制。"
+  }
+]

@@ -1,0 +1,8 @@
+.lead/
+.DS_Store
+.env
+.env.*
+.wrangler/
+.impeccable/
+__pycache__/
+reading-clipper-*.zip

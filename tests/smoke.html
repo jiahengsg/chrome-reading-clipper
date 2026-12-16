@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>摘读 · 本地功能检查</title>
+<style>
+  body{font:16px/1.7 system-ui;color:#173c35;max-width:740px;margin:6vh auto;padding:0 1em}
+  output{white-space:pre-wrap;display:block;background:#eff8f4;padding:20px;border-radius:12px}
+  pre{background:#faf8ef;padding:1em}
+</style>
+<output data-reading-clipper="test"></output>
+<nav>站点菜单</nav>
+<main><article>
+  <h1>示例标题</h1>
+  <p id="sentence">今天读一篇<a href="https://example.org/guide">技术文章</a>。</p>
+  <p hidden>隐藏标记</p>
+  <figure><img src="../extension/icons/48.png" alt="书签"><figcaption>示意图</figcaption></figure>
+  <pre><code>if a &lt; b:
+    print(a)</code></pre>
+  <table><tr><th>格式</th><th>有图</th></tr><tr><td>HTML</td><td>是</td></tr></table>
+  <ol><li>第一步</li><li>第二步</li></ol>
+</article></main>
+<aside><p>一条评论</p></aside>
+<script src="../extension/extract/extract.js"></script>
+<script src="../extension/copy.js"></script>
+<script src="../extension/panel.js"></script>
+<script>
+const output = document.querySelector('output');
+const tests = [];
+function check(ok, label) {
+  tests.push((ok ? '✓ ' : '✗ ') + label);
+  output.textContent = tests.join('\n');
+}
+try {
+  const all = ReadingExtract.collect();
+  const text = ReadingCopy.plain(all.filter(b => b.auto));
+  check(text.startsWith('# 示例标题') && !/站点菜单|一条评论|隐藏标记/.test(text), '自动选正文，跳过导航、评论和隐藏内容');
+  check(all.some(b=>!b.auto && b.markdown==='一条评论'), '评论可以单独选择');
+  check(text.includes('[技术文章](https://example.org/guide)'), '链接的地址和文字都保留');
+  check(text.includes('if a < b:\n    print(a)'), '代码保留比较符号、换行和缩进');
+  check(text.includes('| HTML | 是 |') && text.includes('2. 第二步'), '表格和有序列表保留结构');
+  check(all.flatMap(b=>b.images).length===1 && text.includes('示意图'), '图和图注不重复');
+  const local = document.createElement("img");
+  local.dataset.src = "file:///private/sample/figure.png";
+  local.alt = "本地配图";
+  document.querySelector("article").append(local);
+  const localBlock = ReadingExtract.collect().find(b=>b.images.some(i=>i.el===local));
+  check(localBlock?.images[0].src === local.dataset.src && localBlock.markdown === "[图片 本地配图]",
+    "本地图片可供复制，Markdown 不包含文件路径");
+  local.remove();
+  const r = document.createRange();
+  r.setStart(document.querySelector('#sentence').firstChild,2);
+  r.setEnd(document.querySelector('#sentence a').firstChild,2);
+  check(ReadingExtract.fromRange(r)==='读一篇技术', '跨链接划选只保留所选字符');
+  const ui = document.querySelector('[data-reading-clipper]:not(output)').shadowRoot;
+  function press(label) { ui.querySelector('[title^="'+label+'"]').click(); }
+  press('清空');
+  document.querySelector('pre').click();
+  document.querySelector('h1').click();
+  press('预览');
+  check(ui.querySelector('.list pre').textContent==='# 示例标题', '反向点选的段落按原文顺序排列');
+  press('移除此段');
+  check(ui.querySelectorAll('.list pre').length===1,'移除一段后只剩下另一段');
+  const added=document.createElement('p');
+  added.textContent='新评论';
+  document.querySelector('aside').append(added);
+  press('重新识别');
+  added.click();
+  check(ui.querySelector('.list').textContent.includes('新评论'),'加载新内容后可重新识别并选择');
+  press('退出摘读');
+  check(!document.querySelector('[data-rc-picked],[data-rc-hover],[data-reading-clipper]:not(output)'),'退出后移除标记和面板');
+} catch(e) { check(false,e.message); }
+document.title = tests.some(t=>t.startsWith('✗'))?'检查未通过':'摘读 · 通过 '+tests.length+' 项检查';
+</script>
+</html>
