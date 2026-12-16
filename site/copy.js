@@ -43,10 +43,10 @@
 
   function asPNG(canvas) {
     return new Promise((resolve, reject) => canvas.toBlob(blob =>
-      blob ? resolve(blob) : reject(Error('无法生成图片')), 'image/png'));
+      blob ? resolve(blob) : reject(Error('PNG encoding failed')), 'image/png'));
   }
 
-  function sheet(images) {
+  function sheet(images, zh) {
     if (images.length === 1) return images[0].canvas;
     const width = Math.max(640, ...images.map(i => i.canvas.width));
     const height = images.reduce((n, i) => n + i.canvas.height + 54, 0);
@@ -62,7 +62,7 @@
     let y = 0;
     for (const {canvas, index} of images) {
       ctx.fillStyle = '#175749';
-      ctx.fillText('图 ' + index, 12, y + 31);
+      ctx.fillText((zh ? '图 ' : 'Figure ') + index, 12, y + 31);
       ctx.drawImage(canvas, (width - canvas.width) / 2, y + 42);
       y += canvas.height + 54;
     }
@@ -83,21 +83,27 @@
     document.body.append(input);
     try {
       input.select();
-      if (!document.execCommand('copy')) throw Error('无法复制');
+      if (!document.execCommand('copy')) throw Error('Copy failed');
     } finally { input.remove(); }
   }
 
-  async function copy(blocks, mode) {
+  async function copy(blocks, mode, language = globalThis.ReadingLanguage?.current) {
+    const zh = language === 'zh-CN';
     const text = plain(blocks);
     const pictures = blocks.flatMap(b => b.images);
+    const links = pictures.some(p => /^https?:/.test(p.src) && text.includes(p.src.replaceAll('(', '%28').replaceAll(')', '%29')));
+    const textNotice = links
+      ? (zh ? '已复制文字和图片链接。' : 'Copied text and image links.')
+      : (zh ? '已复制文字。' : 'Copied text.');
     if (mode === 'text' || !pictures.length) {
       await textOnly(text);
-      return pictures.length ? '已复制文字和可用的图片链接。' : '已复制文字。';
+      return textNotice;
     }
     if (!navigator.clipboard?.write) {
-      if (mode === 'images') return '此页不支持复制图片，请在 HTTPS 网页使用。';
+      const warning = zh ? '此页不支持复制图片，请在 HTTPS 网页使用。' : 'Use an HTTPS page to copy images.';
+      if (mode === 'images') return warning;
       await textOnly(text);
-      return '此页不支持复制图片，已复制文字和图片链接。';
+      return textNotice + (zh ? '' : ' ') + warning;
     }
     // Bound the amount of decoded image data kept in memory on very long posts.
     const images = [];
@@ -114,11 +120,12 @@
     }
     const missing = pictures.length - images.length;
     if (!images.length) {
-      if (mode === 'images') return '图片无法读取。可试试右键复制原图。';
+      const warning = zh ? '图片无法读取，可试试右键复制原图。' : 'Image unavailable. Try right-clicking the original to copy it.';
+      if (mode === 'images') return warning;
       await textOnly(text);
-      return '图片无法读取，已复制文字和可用的图片链接。';
+      return textNotice + (zh ? '' : ' ') + warning;
     }
-    const data = {'image/png': await asPNG(sheet(images))};
+    const data = {'image/png': await asPNG(sheet(images, zh))};
     if (mode === 'mixed') {
       const byPicture = new Map(images.map(i => [i.picture, i]));
       const html = blocks.map(b => {
@@ -132,6 +139,13 @@
       data['text/html'] = new Blob([html], {type:'text/html'});
     }
     await navigator.clipboard.write([new ClipboardItem(data)]);
+    if (!zh) {
+      const count = images.length;
+      const label = mode === 'mixed' ? 'Copied text and ' : 'Copied ';
+      const note = missing ? ` ${missing} skipped. Try a smaller batch.` :
+        mode === 'mixed' ? ' Check that both appear when you paste.' : '';
+      return label + count + (count === 1 ? ' image.' : ' images in one PNG.') + note;
+    }
     const label = mode === 'mixed' ? '已复制文字和 ' : '已复制 ';
     const note = missing ? '，另有 ' + missing + ' 张未复制，可分批选择或右键复制原图。'
       : mode === 'mixed' ? '。粘贴后若缺图或文字，可单独补复制。' : '。';

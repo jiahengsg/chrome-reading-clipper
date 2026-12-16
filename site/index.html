@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reading Clipper · 摘读</title>
-  <meta name="description" content="A free Chrome extension to pick text, images and code from a webpage and paste them into your AI chat. Try it here without installing.">
+  <title data-zh="摘读">Reading Clipper</title>
+  <meta name="description" content="A free Chrome extension to pick text, images and code from a webpage and paste them into your AI chat. Try it here without installing." data-zh-content="摘读是一款免费的 Chrome 扩展。选取网页中的文字、图片和代码，按原文顺序复制到 AI 对话中。无需安装即可在线试用。">
   <meta name="theme-color" content="#fbfaf6">
   <link rel="icon" href="assets/icon.png">
   <link rel="preload" href="assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="copy.js"></script>
-  <script defer src="demo.js"></script>
+  <link rel="stylesheet" href="style.css?v=0.3.0">
+  <script defer src="language.js?v=0.3.0"></script>
+  <script defer src="copy.js?v=0.3.0"></script>
+  <script defer src="demo.js?v=0.3.0"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -32,7 +33,7 @@
       </div>
       <div class="tools">
         <a href="https://github.com/jiahengsg/chrome-reading-clipper">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
-        <button id="language" lang="zh-CN"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="EN">中文</span></button>
+        <button id="language" class="language"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="简体中文">English</span></button>
       </div>
     </nav>
   </header>
@@ -79,10 +80,11 @@
               <div class="panel-title">
                 <img src="assets/icon.png" alt="" width="25" height="25">
                 <strong data-zh="摘读">Reading Clipper</strong>
+                <button class="quiet language"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="简体中文">English</span></button>
               </div>
               <div class="summary">
                 <span id="count" aria-live="polite"></span>
-                <button class="quiet" id="add-title" data-zh="补标题">Add title</button>
+                <button class="quiet" id="add-title" data-zh="补标题">Add headings</button>
                 <button class="quiet" id="all"></button>
               </div>
               <ol id="preview"></ol>
@@ -95,13 +97,13 @@
           </div>
         </div>
       </div>
-      <noscript>Enable JavaScript to try clipping. 请启用 JavaScript 试用摘读。</noscript>
+      <noscript>Enable JavaScript to try clipping.</noscript>
     </section>
 
     <section class="info" id="install">
       <div>
         <h2 data-zh="安装到 Chrome">Install in Chrome</h2>
-        <p data-zh="目前提供本地安装，扩展面板为简体中文。">Install from source. The extension panel is currently in Simplified Chinese.</p>
+        <p data-zh="下载并解压 ZIP 文件，即可在 Chrome 中本地安装摘读。扩展面板支持英语和简体中文。">Download and unzip the ZIP file to install Reading Clipper locally. The panel supports English and Simplified Chinese.</p>
         <a class="btn primary" href="https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip">
           <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载 ZIP">Download ZIP</span>
         </a>
@@ -111,7 +113,7 @@
         <li><strong data-zh="开启开发者模式">Turn on Developer mode</strong><p data-zh="在 Chrome 地址栏打开下面的地址，再打开右上角的开关。">Open this address in Chrome and flip the switch in the top right.</p>
           <button class="address"><code>chrome://extensions/</code><svg aria-hidden="true"><use href="#copy"/></svg></button><span id="address-note" role="status"></span>
         </li>
-        <li><strong data-zh="加载 extension 文件夹">Load the extension folder</strong><p data-zh="点「加载已解压的扩展程序」，选择解压目录里的 extension 文件夹。在文章页点击工具栏里的摘读图标就能开始。">Click “Load unpacked” and choose the extension folder inside the download. Open an article and click the Reading Clipper icon.</p></li>
+        <li><strong data-zh="加载 extension 文件夹">Load the extension folder</strong><p data-zh="点击「加载已解压的扩展程序」，选择解压目录里的 extension 文件夹。打开一篇文章，点击工具栏里的摘读图标就能开始。">Click “Load unpacked” and choose the folder named “extension” in the unzipped download. Open an article and click the Reading Clipper icon in the toolbar.</p></li>
       </ol>
     </section>
 
@@ -120,7 +122,7 @@
       <div class="questions">
         <details>
           <summary data-zh="只摘了几句话，怎么保留章节标题？">How can I keep the section headings?</summary>
-          <p data-zh="选好正文后点「补标题」，摘读会把所属的文章标题和各级小标题排在摘录前面。你可以在预览里删掉多余的标题。复制时，标题层级用 #、## 等标记，代码块保留换行和缩进。">Pick a passage and click 补标题 (Add headings). Reading Clipper adds the article and section headings that lead to it. Remove any you don’t need in Preview. The copied Markdown uses # and ## for heading levels and keeps line breaks and indentation in code blocks.</p>
+          <p data-zh="选好正文后点「补标题」，摘读会把所属的文章标题和各级小标题排在摘录前面。你可以在预览里删掉多余的标题。复制时，标题层级用 #、## 等标记，代码块保留换行和缩进。">Pick a passage and click “Add headings”. Reading Clipper adds the article and section headings that lead to it. Remove any you don’t need in Preview. The copied Markdown uses # and ## for heading levels and keeps line breaks and indentation in code blocks.</p>
         </details>
         <details>
           <summary data-zh="能只选一句话吗？">Can I clip just one sentence?</summary>
@@ -128,7 +130,11 @@
         </details>
         <details>
           <summary data-zh="为什么粘贴后只有文字或只有图片？">Why did only the text or the image paste?</summary>
-          <p data-zh="ChatGPT、Claude 和 Codex 等应用会自己决定接收哪些格式。发送前请确认文字和图片都在。缺图时用「只复制图片」，缺文字时用「文字和图片链接」补一次。">Apps like ChatGPT, Claude, and Codex choose which clipboard formats to accept. Check before sending. If something is missing, use the extension’s separate image or text button to paste it in a second step.</p>
+          <p data-zh="ChatGPT、Claude 和 Codex 等应用会自己决定接收哪些格式。发送前请确认文字和图片都在。缺图时用「只复制图片」，缺文字时用「文字和图片链接」补一次。">Apps like ChatGPT, Claude, and Codex choose which clipboard formats to accept. Check for both text and images before sending. If images are missing, click “Images only” and paste again. If text is missing, use “Text &amp; image links”.</p>
+        </details>
+        <details>
+          <summary data-zh="怎么切换界面语言？">How do I change the interface language?</summary>
+          <p data-zh="网站和扩展面板默认跟随浏览器界面语言。浏览器使用简体中文时显示中文，其他情况显示英语。点击网页或面板顶部的地球图标即可切换，选择会保存在本机。切换语言不会翻译你摘录的网页原文。安装页上的扩展名称和描述由 Chrome 的界面语言决定。">The site and extension panel use Simplified Chinese if your browser interface is in Simplified Chinese. Otherwise, they use English. Click the globe at the top of the page or panel to switch. Your choice is saved on this device. The extension keeps the original language of anything you clip. Chrome uses its own interface language for the extension name and description on the installation page.</p>
         </details>
         <details>
           <summary data-zh="摘读会把文章发给谁？">Where does my selection go?</summary>

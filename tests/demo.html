@@ -124,7 +124,7 @@
       </figure>
 
       <section>
-        <h2 id="steps"><span class="num">01</span>一张照片能记住几圈？</h2>
+        <h2 id="steps"><span class="num">01</span> 一张照片能记住几圈？</h2>
         <p>从第一张照片到第二张，圆盘实际走了 10 ÷ 12 圈，换算成角度正好是 300°。沿顺时针走 300°，终点在十点钟方向。从原位逆时针走 60°，终点也在那里。照片可以精确记录这个位置，却没有地方写下圆点绕过了哪一边。</p>
         <p>在每对相邻帧之间都选较短的路，就会得到一次逆时针 60° 的移动。这样的移动每秒发生十二次，累计是逆时针 720°，也就是每秒倒转两圈。这种把不同运动记录成同一串样本的现象叫作<strong>混叠</strong>。</p>
         <blockquote>
@@ -140,7 +140,7 @@
       </section>
 
       <section>
-        <h2 id="rates"><span class="num">02</span>把相机调快一点</h2>
+        <h2 id="rates"><span class="num">02</span> 把相机调快一点</h2>
         <p>保持圆盘每秒十圈，试着改变帧率，也就是相机一秒钟拍下的画面数。先算出两张照片之间真实转过的角度，再减去或加上整圈，直到得到绝对值最小的角度。下表最后一列按原速播放计算，正号表示顺时针，负号表示逆时针。</p>
         <table>
           <caption>表 1　同一枚圆点在五种帧率下的表现</caption>
@@ -160,7 +160,7 @@
       </section>
 
       <section>
-        <h2 id="calculation"><span class="num">03</span>用几行代码算出方向</h2>
+        <h2 id="calculation"><span class="num">03</span> 用几行代码算出方向</h2>
         <p>把一圈写成 1，半圈就是 0.5。下面的 Python 函数先用取余运算丢掉整圈，再判断从哪一边走更近。输入真实转速和帧率，输出按最短路径得到的每秒圈数。正好相差半圈时，用 <code>None</code> 表示方向无法确定。</p>
         <pre><code class="language-python">def apparent_speed(turns_per_second, fps):
     step = turns_per_second % fps
@@ -177,7 +177,7 @@ for fps in (10, 12, 20, 24, 30):
       </section>
 
       <section>
-        <h2 id="experiment"><span class="num">04</span>用纸和笔拍一段电影</h2>
+        <h2 id="experiment"><span class="num">04</span> 用纸和笔拍一段电影</h2>
         <p>在纸上画出钟面，准备一枚硬币当作圆点。请朋友背过身去，只在你说“拍”时回头看一眼，并把硬币的位置记下来。</p>
         <ol>
           <li>先把硬币放在十二点，拍下起点。接着每次顺时针移动十个小时刻度，每走完一次就拍一张，连续移动三次。</li>

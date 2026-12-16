@@ -1,35 +1,43 @@
 # Reading Clipper · 摘读
 
-[English](README.md) · 简体中文 · [在线试读](https://reading-clipper.pages.dev/#demo) · [下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)
+[英文版](README.md) · 简体中文 · [在线试读](https://reading-clipper.pages.dev/#demo) · [下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)
 
 摘读是一款 Chrome 扩展，方便你把网页内容摘下来，贴到 AI 对话框或笔记里。你可以复制整篇正文，也可以从不同位置挑出几句话、一段代码和一张配图。摘读会按原文顺序排好，复制前还能预览 Markdown。
 
-摘读免费开源，采用 [MIT 许可证](LICENSE)。扩展面板目前使用简体中文。
+摘读免费开源，采用 [MIT 许可证](LICENSE)。
 
 ![摘读在《车轮为什么会倒着转？》中用绿色标出已选段落和配图，右侧面板显示选区统计和复制按钮](docs/clipper.png)
+
+## 界面语言
+
+摘读默认跟随浏览器的界面语言。浏览器使用简体中文时，摘读显示简体中文，其他情况下显示英文。点面板或官网顶部的地球图标就能切换语言。切换面板语言不会翻译原文，已选内容也保持原样。
+
+官网、离线试读和扩展会在本机分别记住你的语言选择，互不影响。
 
 ## 免安装试用
 
 手机和电脑都能[在线试读](https://reading-clipper.pages.dev/#demo)。在示例文章里点选图片、段落或代码，再点「补标题」试试。
 
-想用完整面板，解压下载的 ZIP，双击根目录下的 [try.html](try.html)，用 Chrome 打开。GitHub 上的链接只显示源码。打开本地文件，就能在这篇中文示例文章上试用摘读。
+想离线试用完整面板，解压下载的 ZIP，用 Chrome 打开解压目录下的 [try.html](try.html)。中英文共用这一个文件。首次打开时，样文和面板会根据浏览器界面语言自动选择中文或英文。切换面板语言后，刷新试读页就能换成对应语言的样文。
 
 1. 点「清空」，先点第一张图，再用鼠标拖选图片上方的一句话。
 2. 点「预览」。虽然先选了图，那句话仍然排在图前面。
-3. 点「复制图文」，等面板提示复制完成再切换标签页。打开本地的 [tests/paste.html](tests/paste.html)，按 **⌘V** 或 **Ctrl+V** 粘贴，看看剪贴板里有哪些文字和图片。
+3. 点「复制图文」，等面板提示复制完成再切换标签页。打开本地的双语测试页 [tests/paste.html](tests/paste.html)，按 **⌘V** 或 **Ctrl+V** 粘贴，检查文字和图片。
 
 ## 安装到 Chrome
 
-先解压下载的 ZIP，把文件夹放到准备长期保留的地方。Chrome 会直接从这里读取文件，无需构建。
+先[下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)，解压到准备长期保留的位置。Chrome 会直接从这里读取文件，无需构建。
 
 1. 在地址栏输入 `chrome://extensions/` 并打开。
 2. 开启「开发者模式」，点「加载已解压的扩展程序」。
-3. 选择 [extension](extension/) 文件夹，打开这层目录就能看到 `manifest.json`。使用期间请保持开发者模式开启。
-4. 在扩展程序菜单里固定「摘读 · Reading Clipper」。打开一篇网页文章，点击工具栏上的摘读图标。
+3. 进入解压目录，选择里面的 [extension](extension/) 文件夹。这一层应当能直接看到 `manifest.json`。使用期间请保持开发者模式开启。
+4. 在 Chrome 的「扩展程序」菜单里固定摘读。打开一篇网页文章，点击工具栏上的摘读图标。
+
+Chrome 扩展程序页面上的名称和描述由 Chrome 自身的界面语言决定，不受面板语言影响。
 
 在 macOS 上按 **Option+Shift+U**，在 Windows 和 Linux 上按 **Alt+Shift+U**，都可以打开或关闭面板。按 **Esc** 也能退出。要改快捷键，打开 `chrome://extensions/shortcuts`。
 
-**更新已安装的版本**时，用新版 extension 文件夹里的内容替换原文件，打开 `chrome://extensions/`，在摘读卡片上点「重新加载」，最后刷新文章页。
+**更新时**，解压最新的 ZIP，用新版 `extension` 文件夹里的内容替换原文件夹里的内容。打开 `chrome://extensions/`，在摘读卡片上点「重新加载」，最后刷新文章页。
 
 ## 挑选内容
 
@@ -61,6 +69,7 @@
 
 - `activeTab` 和 `scripting` 让摘读在你点击图标或按快捷键时读取当前标签页并显示面板。
 - `clipboardWrite` 用于把所选内容写入剪贴板。摘读不会读取剪贴板里原有的内容。
+- `storage` 仅用于在本机记住你选择的面板语言。
 
 摘读在当前页面的内存中处理选区，不会上传文章或代你发送消息。复制图片时，摘读会先尝试使用已加载的图片，必要时 Chrome 会向图片原地址再次发起请求。分享前，请在预览里检查是否有私密链接或带访问令牌的网址。
 
@@ -68,7 +77,7 @@
 
 可以从[正文提取](extension/extract/extract.js)、[选区和预览](extension/panel.js)或[剪贴板处理](extension/copy.js)入手。改完代码后，在 `chrome://extensions/` 重新加载扩展，再刷新文章页。
 
-用 Chrome 打开 [tests/smoke.html](tests/smoke.html) 可运行 25 项本地检查。[验证记录](docs/verification.md)列出了样本网页和粘贴结果。在仓库根目录运行 `python3 package.py` 可更新试用页，同步官网的复制脚本和图标，并生成本地 ZIP 包。
+用 Chrome 打开 [tests/smoke.html](tests/smoke.html) 可运行本地检查。[中文验证记录](docs/verification.md)列出了样本网页和粘贴结果。在仓库根目录运行 `python3 package.py` 可更新试用页，同步官网的语言脚本、复制脚本和图标，并生成本地 ZIP 包。
 
 要预览官网，在仓库根目录运行以下命令。
 
@@ -76,7 +85,7 @@
 python3 -m http.server 4173 --bind 127.0.0.1 --directory site
 ```
 
-打开 [http://127.0.0.1:4173/](http://127.0.0.1:4173/)。官网默认显示英文，可切换到简体中文。
+打开 [http://127.0.0.1:4173/](http://127.0.0.1:4173/)。
 
 ## 素材与许可
 

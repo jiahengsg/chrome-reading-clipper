@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-demo>
 <meta charset="utf-8">
 <title>摘读 · 本地功能检查</title>
 <style>
@@ -20,6 +20,7 @@
   <ol><li>第一步</li><li>第二步</li></ol>
 </article></main>
 <aside><p>一条评论</p></aside>
+<script src="../extension/language.js"></script>
 <script src="../extension/extract/extract.js"></script>
 <script src="../extension/copy.js"></script>
 <script src="../extension/panel.js"></script>
@@ -31,6 +32,12 @@ function check(ok, label) {
   output.textContent = tests.join('\n');
 }
 try {
+  const {resolve} = ReadingLanguage;
+  check(['zh-CN','zh_SG','zh-Hans','zh-Hans-CN'].every(lang => resolve(lang) === 'zh-CN'),
+    '简体中文界面默认中文');
+  check(['en-US','fr-FR','zh-TW','zh-Hant-CN','zh-HK'].every(lang => resolve(lang) === 'en'),
+    '其他界面语言默认英文');
+  check(resolve('zh-CN','en') === 'en' && resolve('en','zh-CN') === 'zh-CN', '手动选择优先');
   const all = ReadingExtract.collect();
   const text = ReadingCopy.plain(all.filter(b => b.auto));
   check(text.startsWith('# 示例标题') && !/站点菜单|一条评论|隐藏标记/.test(text), '自动选正文，跳过导航、评论和隐藏内容');
@@ -44,7 +51,8 @@ try {
   local.alt = "本地配图";
   document.querySelector("article").append(local);
   const localBlock = ReadingExtract.collect().find(b=>b.images.some(i=>i.el===local));
-  check(localBlock?.images[0].src === local.dataset.src && localBlock.markdown === "[图片 本地配图]",
+  check(localBlock?.images[0].src === local.dataset.src && localBlock.markdown ===
+    (ReadingLanguage.current === 'zh-CN' ? '[图片 本地配图]' : '[Image 本地配图]'),
     "本地图片可供复制，Markdown 不包含文件路径");
   local.remove();
   const r = document.createRange();
@@ -52,47 +60,63 @@ try {
   r.setEnd(document.querySelector('#sentence a').firstChild,2);
   check(ReadingExtract.fromRange(r)==='读一篇技术', '跨链接划选只保留所选字符');
   const ui = document.querySelector('[data-reading-clipper]:not(output)').shadowRoot;
-  function press(label) { ui.querySelector('[title^="'+label+'"]').click(); }
-  press('清空');
+  const button = key => ui.querySelector('[data-action="' + key + '"]');
+  function press(key) { button(key).click(); }
+  press('clear');
   document.querySelector('pre').click();
   document.querySelector('h1').click();
-  press('预览');
+  press('preview');
   check(ui.querySelector('.list pre').textContent==='# 示例标题', '反向点选的段落按原文顺序排列');
-  press('移除此段');
+  press('remove');
   check(ui.querySelectorAll('.list pre').length===1,'移除一段后只剩下另一段');
   const added=document.createElement('p');
   added.textContent='新评论';
   document.querySelector('aside').append(added);
-  press('重新识别');
+  press('scan');
   added.click();
   check(ui.querySelector('.list').textContent.includes('新评论'),'加载新内容后可重新识别并选择');
-  press('清空');
+  press('clear');
   const chapters = document.createElement('section');
   chapters.innerHTML = '<h2>上一节</h2><p>不要复制</p><h2>下一节</h2>' +
     '<div role="heading" aria-level="3">子标题</div><p>第一句</p><p>第二句</p>';
   document.querySelector('article').append(chapters);
-  press('重新识别');
+  press('scan');
   const [, firstLine, lastLine] = chapters.querySelectorAll('p');
   lastLine.click();
   firstLine.click();
   const lines = () => [...ui.querySelectorAll('.list pre')].map(el=>el.textContent).join('|');
   check(lines()==='第一句|第二句','手动摘句默认不补入其他内容');
-  press('补标题');
-  press('补标题');
+  press('headings');
+  press('headings');
   check(lines()==='# 示例标题|## 下一节|### 子标题|第一句|第二句',
     '只补所属标题，保留层级和文章顺序，多次补标题不重复');
-  press('移除此段');
+  press('remove');
   check(!lines().includes('示例标题') && lines().includes('第一句'),'补上的标题可以单独移除');
-  press('清空');
+  press('clear');
   const excerpt = document.createRange();
   excerpt.setStart(firstLine.firstChild, 1);
   excerpt.setEnd(firstLine.firstChild, 3);
   getSelection().addRange(excerpt);
   firstLine.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
-  press('补标题');
+  press('headings');
   check(lines()==='# 示例标题|## 下一节|### 子标题|一句', '补标题时不补全划选句子');
+  const before = lines();
+  const initial = ReadingLanguage.current;
+  const key = 'reading-clipper-demo-language';
+  let prior;
+  try { prior = localStorage.getItem(key); } catch {}
+  for (const lang of [initial === 'en' ? 'zh-CN' : 'en', initial]) {
+    press('language');
+    const controls = [...ui.querySelectorAll('button')];
+    check(ui.querySelector('section').lang === lang && (lang === 'en'
+      ? controls.every(b => !/\p{Script=Han}/u.test(b.title + b.textContent + b.ariaLabel)) && button('mixed').textContent === 'Copy text'
+      : controls.every(b => /\p{Script=Han}/u.test(b.title)) && button('mixed').textContent === '复制文字'),
+      lang + ' 按钮和提示使用所选语言');
+    check(!ui.querySelector('.list').hidden && lines() === before, lang + ' 保留预览、原文和句子选区');
+  }
+  try { if (prior == null) localStorage.removeItem(key); } catch {}
   chapters.remove();
-  press('退出摘读');
+  press('close');
   check(!document.querySelector('[data-rc-picked],[data-rc-hover],[data-reading-clipper]:not(output)'),'退出后移除标记和面板');
 } catch(e) { check(false,e.message); }
 

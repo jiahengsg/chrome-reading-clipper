@@ -4,13 +4,15 @@
   const $ = selector => document.querySelector(selector);
   const picks = [...document.querySelectorAll('.pick')];
   const labels = [...document.querySelectorAll('[data-zh]')];
+  const languageButtons = document.querySelectorAll('.language');
+  const description = $('meta[name="description"]');
+  const englishDescription = description.content;
   const image = $('.picture img');
   const preview = $('#preview');
   const copyClip = $('#copy-clip');
   const copyText = $('#copy-text');
   const message = $('#result');
   const defaults = picks.map(isPicked);
-  let chinese = false;
   let copying = false;
   let revision = 0;
 
@@ -23,7 +25,12 @@
   }
 
   function t(english, zh) {
-    return chinese ? zh : english;
+    return ReadingLanguage.current === 'zh-CN' ? zh : english;
+  }
+
+  function labelButton(button, hint) {
+    button.title = hint;
+    button.setAttribute('aria-label', hint);
   }
 
   // This sample has a fixed set of blocks. Keep the same page order and
@@ -48,7 +55,7 @@
     copyText.hidden = !withImage || n === 1;
     $('#copy-clip span').textContent = copying ? t('Copying…', '复制中…') :
       !withImage ? t('Copy text', '复制文字') :
-      n === 1 ? t('Copy image', '复制图片') : t('Copy text & image', '复制图文');
+      n === 1 ? t('Images only', '只复制图片') : t('Copy text & images', '复制图文');
   }
 
   function render() {
@@ -56,7 +63,7 @@
     const selected = picks.filter(isPicked);
     const n = selected.length;
     $('#count').textContent = t(n + (n === 1 ? ' item' : ' items') + ' selected', '已选 ' + n + ' 项');
-    $('#all').textContent = n ? t('Clear', '清空') : t('Select all', '全选');
+    $('#all').textContent = n ? t('Clear', '清空') : t('Select article', '选正文');
     $('#add-title').hidden = !n || isPicked($('#heading'));
     message.textContent = '';
     preview.replaceChildren();
@@ -71,7 +78,7 @@
       }
       const remove = document.createElement('button');
       remove.textContent = '×';
-      remove.setAttribute('aria-label', t('Remove item ' + (index + 1), '移除第 ' + (index + 1) + ' 项'));
+      labelButton(remove, t('Remove item ' + (index + 1), '移除第 ' + (index + 1) + ' 项'));
       remove.onclick = () => {
         setPicked(element, false);
         render();
@@ -96,16 +103,8 @@
     updateButtons();
     message.textContent = '';
     try {
-      const note = await ReadingCopy.copy(blocks, mode);
-      if (version !== revision) return;
-      if (chinese) message.textContent = note;
-      else if (note.includes('无法读取') || note.includes('不支持')) {
-        message.textContent = mode === 'images' ? 'Image unavailable. Try copying the original.' :
-          'Copied as text. The image was unavailable.';
-      } else {
-        message.textContent = mode === 'mixed' && isPicked($('#figure')) ?
-          'Copied. Check for both text and image when pasting.' : 'Copied to clipboard.';
-      }
+      const note = await ReadingCopy.copy(blocks, mode, ReadingLanguage.current);
+      if (version === revision) message.textContent = note;
     } catch {
       if (version === revision) message.textContent = t('Copy failed. Allow clipboard access in Chrome and try again.', '复制失败，请允许 Chrome 写入剪贴板后重试。');
     } finally {
@@ -135,7 +134,10 @@
     picks.forEach(element => setPicked(element, select));
     render();
   };
-  copyClip.onclick = () => copy(isPicked($('#figure')) && picks.filter(isPicked).length === 1 ? 'images' : 'mixed');
+  copyClip.onclick = () => {
+    if (!isPicked($('#figure'))) return copy('text');
+    return copy(picks.filter(isPicked).length === 1 ? 'images' : 'mixed');
+  };
   copyText.onclick = () => copy('text');
 
   $('.address').onclick = async () => {
@@ -148,21 +150,24 @@
   };
 
   labels.forEach(label => { label.dataset.en = label.textContent; });
-  function setLanguage(zh) {
-    chinese = zh;
-    document.documentElement.lang = zh ? 'zh-CN' : 'en';
-    $('#language').lang = zh ? 'en' : 'zh-CN';
-    labels.forEach(label => { label.textContent = zh ? label.dataset.zh : label.dataset.en; });
+  function applyLanguage() {
+    document.documentElement.lang = ReadingLanguage.current;
+    description.content = t(englishDescription, description.dataset.zhContent);
+    labels.forEach(label => { label.textContent = t(label.dataset.en, label.dataset.zh); });
+    languageButtons.forEach(button => {
+      labelButton(button, t('English · Switch to Simplified Chinese', '简体中文 · 切换到英语'));
+    });
     image.alt = t('Blue ridges beyond a forest lake at sunset', '夕阳下，林间的湖泊和远处的蓝色山脊');
-    $('.address').setAttribute('aria-label', t('Copy chrome://extensions/', '复制 chrome://extensions/'));
+    preview.setAttribute('aria-label', t('Preview', '预览'));
+    labelButton($('.address'), t('Copy chrome://extensions/', '复制 chrome://extensions/'));
     $('#address-note').textContent = '';
     render();
   }
-  $('#language').onclick = () => {
-    setLanguage(!chinese);
-    try { localStorage.setItem('reading-clipper-language', document.documentElement.lang); } catch {}
-  };
-  let language;
-  try { language = localStorage.getItem('reading-clipper-language'); } catch {}
-  setLanguage(language === 'zh-CN');
+  languageButtons.forEach(button => {
+    button.onclick = () => {
+      ReadingLanguage.set(t('zh-CN', 'en'));
+      applyLanguage();
+    };
+  });
+  applyLanguage();
 })();

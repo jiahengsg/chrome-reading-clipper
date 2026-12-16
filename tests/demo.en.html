@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why do wheels seem to spin backward? · Between Frames</title>
+  <style>
+    :root {
+      --ink: #182f2e;
+      --muted: #526a65;
+      --teal: #08665e;
+      --rust: #ac4215;
+      --line: #ccd6cd;
+      --paper: #fbfaf5;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.75 system-ui, sans-serif;
+    }
+    a { color: var(--teal); text-underline-offset: .25em; }
+    a:hover { color: var(--rust); }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    :target { scroll-margin-top: 1.5rem; }
+    nav, main, aside { width: min(100% - 40px, 43rem); margin-inline: auto; }
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .6em 1.4em;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: .87rem;
+    }
+    nav a { text-decoration: none; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .45em;
+      margin-right: auto;
+      font: bold 1.35rem var(--serif);
+      letter-spacing: .025em;
+    }
+    .brand::before {
+      content: "";
+      width: .86em;
+      height: .86em;
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 22%, #dd6127 15%, transparent 18%);
+    }
+    header { padding-block: clamp(2.8rem, 8vw, 4.6rem) .6rem; }
+    .issue, .num { color: var(--rust); font: bold .84rem/1.5 system-ui, sans-serif; letter-spacing: .14em; }
+    h1, h2 { font-family: var(--serif); text-wrap: balance; }
+    h1 { margin: .8rem 0 1.15rem; font-size: clamp(1.65rem, 8.1vw, 3.55rem); line-height: 1.24; }
+    h2 { margin: 2.8rem 0 .9rem; font-size: clamp(1.32rem, 5vw, 1.75rem); line-height: 1.5; }
+    .num { margin-right: .8rem; vertical-align: middle; }
+    p { margin: 0 0 1em; }
+    .lead { color: #375753; font: 1.19rem/1.8 var(--serif); }
+    figure { margin: 1.6rem 0 2rem; }
+    img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    figcaption, caption { font-size: .89rem; color: var(--muted); text-align: left; line-height: 1.7; }
+    figcaption { margin-top: .72rem; }
+    figcaption b { color: var(--teal); margin-right: .6em; }
+    blockquote {
+      margin: 1.7rem 0;
+      padding: .45rem 0 .45rem 1.3rem;
+      border-left: 3px solid #d96129;
+      font: bold 1.21rem/1.8 var(--serif);
+      color: var(--teal);
+    }
+    blockquote p, aside p:last-child { margin: 0; }
+    code { font: .91em/1.75 ui-monospace, Menlo, Consolas, monospace; }
+    pre { padding: 1.25rem; overflow-x: auto; border-radius: 6px; background: #133838; color: #f5f7e9; line-height: 1.5; }
+    li { margin-bottom: .46em; }
+    li::marker { color: var(--teal); font-weight: bold; }
+    ul, ol { padding-left: 1.55em; }
+    table { width: 100%; margin: 1.65rem 0; border-collapse: collapse; font-size: clamp(.83rem, 3vw, 1rem); font-variant-numeric: tabular-nums; }
+    caption { padding-bottom: .65rem; }
+    th, td { padding: .56em .42em; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child { text-align: left; }
+    thead { background: #deebe4; }
+    .reverse { color: var(--rust); font-weight: bold; }
+    aside { margin-block: 4rem; padding: 1.5rem 0; border-block: 1px solid var(--line); font-size: .95rem; }
+    aside h2 { margin-top: 0; font-size: 1.3rem; }
+    aside strong { color: var(--teal); }
+    button {
+      border: 1px solid var(--teal);
+      background: transparent;
+      color: var(--teal);
+      font: inherit;
+      padding: .3em 1em;
+      border-radius: 2em;
+      cursor: pointer;
+    }
+    button:enabled:hover { background: var(--teal); color: white; }
+    button:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
+    #replies p { margin-top: 1em; }
+  </style>
+</head>
+<body>
+  <nav aria-label="On this page">
+    <a href="#story" class="brand">Between Frames</a>
+    <a href="#rates">Frame rates</a>
+    <a href="#experiment">Experiment</a>
+    <a href="#comments">Comments</a>
+  </nav>
+  <main>
+    <article id="story">
+      <header>
+        <div class="issue">Film Notes / Issue 01</div>
+        <h1>Why do wheels seem to spin backward?</h1>
+        <p class="lead">A car rolls forward, but a bright spot on the rim of one wheel seems to creep backward. Pause the video on any frame and the spot is exactly where it should be. The illusion lies in the gap between frames.</p>
+      </header>
+
+      <p>Picture a black disk with a little orange dot on its rim. You’re looking straight at the disk as it spins clockwise at a steady ten turns per second. A camera next to you takes twelve photos a second. Each exposure is so short that the dot barely blurs.</p>
+      <p>Let’s start with the dot at twelve o’clock in the first photo. Look at the <a href="#frames">four frames below</a> in order. With your finger, trace the shorter arc around the rim from one dot position to the next. Which way does your finger move?</p>
+
+      <figure id="frames">
+        <img width="800" height="316" alt="In frames 0 through 3, the orange dot moves from twelve o’clock to ten, then eight, then six." src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20316%22%20font-family%3D%22system-ui%2Csans-serif%22%20fill%3D%22%23f9f6eb%22%3E%0A%3Ctitle%3EFour%20positions%20of%20the%20dot%20on%20the%20rim%20at%2012%20frames%20per%20second%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22316%22%20fill%3D%22%23113e40%22%2F%3E%0A%3Ctext%20x%3D%2235%22%20y%3D%2243%22%20font-size%3D%2223%22%20fill%3D%22%23b3ddd1%22%3E12%20frames%20per%20second%3C%2Ftext%3E%0A%3Ctext%20x%3D%22764%22%20y%3D%2243%22%20font-size%3D%2223%22%20text-anchor%3D%22end%22%20fill%3D%22%23b3ddd1%22%3E10%20turns%20per%20second%20clockwise%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M34%2065H766%22%20stroke%3D%22%2347716e%22%2F%3E%0A%3Cdefs%3E%0A%3Cg%20id%3D%22wheel%22%3E%0A%3Ccircle%20r%3D%2273%22%20fill%3D%22%23195153%22%20stroke%3D%22%23a0c8bb%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20r%3D%2263%22%20fill%3D%22none%22%20stroke%3D%22%238fbbb4%22%20stroke-width%3D%227%22%20stroke-dasharray%3D%221.1%205.497%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-75v13M0%2075v-13M75%200H62M-75%200H-62%22%20stroke%3D%22%23f7f4e9%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20r%3D%228%22%20fill%3D%22%230c3233%22%20stroke%3D%22%23c2dfd5%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20id%3D%22mark%22%3E%0A%3Cpath%20d%3D%22M0%20-12V-55%22%20stroke%3D%22%23ff9c61%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cy%3D%22-65%22%20r%3D%2212%22%20fill%3D%22%23ff9858%22%20stroke%3D%22%23ffdfbb%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fdefs%3E%0A%3Cg%20transform%3D%22translate(112%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(0)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%200%20%C2%B7%200%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(304%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(300)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%201%20%C2%B7%20300%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(496%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(240)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%202%20%C2%B7%20240%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(688%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(180)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%203%20%C2%B7%20180%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E">
+        <figcaption><b>Figure 1</b> Measure angles clockwise from 0° at the top. The frames are one twelfth of a second apart. The dot seems to slip back two hour marks with each frame.</figcaption>
+      </figure>
+
+      <section>
+        <h2 id="steps"><span class="num">01</span> Can a photo count turns?</h2>
+        <p>Between the first two photos, the disk makes 10 ÷ 12 turns. That’s exactly 300°. Start at twelve o’clock and go 300° clockwise. You’ll land at ten o’clock. Go 60° counterclockwise from the same starting point and you’ll land there too. A photo tells you exactly where the dot ended up, but it can’t tell you which way the dot went.</p>
+        <p>Take the shorter route between each pair of frames and the dot moves 60° counterclockwise each time. Twelve steps a second add up to 720° counterclockwise, or two full turns backward every second. When different motions produce the same sequence of samples, we call it <strong>aliasing</strong>.</p>
+        <blockquote>
+          <p>If two spins differ by a whole number of turns each time the shutter clicks, the dot will land in the same spot in every photo.</p>
+        </blockquote>
+        <p>Keep a running tally of turns on paper. Count clockwise turns as positive and counterclockwise turns as negative. Both lines below start at zero. By frame 1 they’re one turn apart. By frame 2 the gap is two turns, and by frame 3 it’s three. The lines keep getting farther apart, yet the two spins put the dot in the same place in every frame.</p>
+
+        <figure id="turns">
+          <img width="800" height="410" alt="The horizontal axis shows the frame number and the vertical axis shows total turns. The solid line rises from 0 to +2.5 turns. The dashed line falls from 0 to −0.5 turns. The gap at the four sampling times is 0, 1, 2 and 3 turns, respectively." src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20410%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2222%22%20fill%3D%22%23183d3c%22%3E%0A%3Ctitle%3EThe%20same%20four%20frames%20show%20either%20two%20and%20a%20half%20turns%20forward%20or%20half%20a%20turn%20backward%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22410%22%20fill%3D%22%23e9efe9%22%2F%3E%0A%3Ctext%20x%3D%2236%22%20y%3D%2244%22%3ETotal%20turns%3C%2Ftext%3E%0A%3Cg%20stroke%3D%22%23bdcfc7%22%20stroke-width%3D%221.5%22%3E%0A%3Cpath%20d%3D%22M92%2080H595M92%20120H595M92%20160H595M92%20200H595M92%20240H595M92%20320H595%22%2F%3E%0A%3Cpath%20d%3D%22M92%2080V340M252%2080V340M412%2080V340M572%2080V340%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280H595%22%20stroke%3D%22%2377928a%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20text-anchor%3D%22end%22%3E%3Ctext%20x%3D%2274%22%20y%3D%2288%22%3E2.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22128%22%3E2%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22168%22%3E1.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22208%22%3E1%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22248%22%3E0.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22288%22%3E0%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22328%22%3E%E2%88%920.5%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M92%20280L572%2080%22%20fill%3D%22none%22%20stroke%3D%22%23086963%22%20stroke-width%3D%225%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280L572%20320%22%20fill%3D%22none%22%20stroke%3D%22%23b44a1a%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2211%207%22%2F%3E%0A%3Cg%20transform%3D%22translate(92%200)%22%3E%0A%3Ccircle%20cy%3D%22280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%200%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(252%200)%22%3E%0A%3Ccircle%20cy%3D%22213.33%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22293.33%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%201%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(412%200)%22%3E%0A%3Ccircle%20cy%3D%22146.67%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22306.67%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%202%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(572%200)%22%3E%0A%3Ccircle%20cy%3D%2280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22320.00%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%203%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20font-weight%3D%22bold%22%20font-size%3D%2223%22%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%2289%22%20fill%3D%22%23086963%22%3E%2B2.5%20turns%3C%2Ftext%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%22329%22%20fill%3D%22%23ad4214%22%3E%E2%88%920.5%20turns%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M572%20104V296M563%20113L572%20104L581%20113M563%20287L572%20296L581%20287%22%20fill%3D%22none%22%20stroke%3D%22%23607973%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22597%22%20y%3D%22208%22%3E3%20turns%20apart%3C%2Ftext%3E%0A%3C%2Fsvg%3E">
+          <figcaption><b>Figure 2</b> The solid line shows how the disk actually spins. The dashed line shows what we infer by taking the shortest path. From frame 0 to frame 3 there are only three intervals, a quarter of a second in all.</figcaption>
+        </figure>
+        <p>With just those four photos to go on, you could also guess that the disk spins clockwise at 22 turns per second. That would give it one extra turn between photos. You could film the disk spinning steadily for another minute and all three answers would still fit every photo, as long as the camera kept the same rhythm.</p>
+      </section>
+
+      <section>
+        <h2 id="rates"><span class="num">02</span> Turn up the frame rate</h2>
+        <p>Keep the disk spinning at ten turns per second. Now vary the frame rate, measured in frames per second (fps). First, work out how far the disk actually turns between photos. Then add or subtract full turns until you get the angle closest to zero. The last column shows how fast the disk appears to spin when you play the video back in real time. A plus sign means clockwise and a minus sign means counterclockwise.</p>
+        <table>
+          <caption>Table 1 How the same dot appears at five frame rates</caption>
+          <thead>
+            <tr><th scope="col">Frame rate (fps)</th><th scope="col">Actual angle</th><th scope="col">Shortest angle</th><th scope="col">Apparent turns/s</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">10</th><td>360°</td><td>0°</td><td>0</td></tr>
+            <tr class="reverse"><th scope="row">12</th><td>300°</td><td>−60°</td><td>−2</td></tr>
+            <tr><th scope="row">20</th><td>180°</td><td>±180°</td><td>Ambiguous</td></tr>
+            <tr><th scope="row">24</th><td>150°</td><td>+150°</td><td>+10</td></tr>
+            <tr><th scope="row">30</th><td>120°</td><td>+120°</td><td>+10</td></tr>
+          </tbody>
+        </table>
+        <p>At ten frames per second, the dot stays at twelve o’clock. Double the frame rate and it jumps back and forth between twelve and six. Either way around the clock, the trip takes exactly half a turn. There’s no shorter path to tell us which way the disk is spinning.</p>
+        <p>If we know in advance that the disk can’t spin faster than ten turns per second, we can set the camera to capture <strong>more than twenty frames per second</strong>. The dot will then travel less than half a turn between any two consecutive exposures. That speed limit matters. It rules out all the explanations that sneak in an extra turn.</p>
+      </section>
+
+      <section>
+        <h2 id="calculation"><span class="num">03</span> A few lines of code to find the direction</h2>
+        <p>If a full turn is 1, half a turn is 0.5. The Python function below uses the remainder operator to discard whole turns, then works out which way around is shorter. Pass in the actual speed and the frame rate. The function returns the apparent speed in turns per second, assuming the dot takes the shortest path. When the two positions are exactly half a turn apart, it returns <code>None</code> because either direction is possible.</p>
+        <pre><code class="language-python">def apparent_speed(turns_per_second, fps):
+    step = turns_per_second % fps
+    if 2 * step == fps:
+        return None
+    if 2 * step &gt; fps:
+        step -= fps
+    return step
+
+for fps in (10, 12, 20, 24, 30):
+    print(fps, apparent_speed(10, fps))</code></pre>
+        <p>We can do the math directly in turns per second. One extra turn between frames adds up to <code>fps</code> extra turns per second. So we can divide the speed by the frame rate and keep the remainder. At twelve frames per second, the remainder is 10. That’s more than half of 12, so we subtract 12 to get −2. That’s the speed shown by <a href="#turns">the dashed line in Figure 2</a>.</p>
+        <p>The code also explains a curious effect. Keep the camera at twelve frames per second and speed up the disk from ten to eleven turns per second. The backward spin on screen actually slows down. At twelve turns per second the dot stops. At thirteen it starts creeping forward.</p>
+      </section>
+
+      <section>
+        <h2 id="experiment"><span class="num">04</span> Make a movie with pen and paper</h2>
+        <p>Draw a clock face on a sheet of paper and use a coin for the dot. Ask a friend to turn away. Each time you say “Click!” have them glance back and jot down the coin’s position.</p>
+        <ol>
+          <li>Put the coin at twelve o’clock and call out “Click!” to record the starting position. Move the coin clockwise by ten hour marks, then call out “Click!” again. Make three moves in all, taking a snapshot after each one.</li>
+          <li>Return the coin to twelve and take another set of snapshots at the same pace. This time, move the coin counterclockwise by two hour marks at a time.</li>
+          <li>Lay the two sets of notes side by side. Pick either round and repeat it, taking one extra snapshot halfway through the first move.</li>
+        </ol>
+        <p>That extra snapshot gives the game away. Halfway through the first move in round one, the coin is at five o’clock. In round two, it’s at eleven. Until now, every pair of snapshots matched. At the halfway point, the coin lands on opposite sides of the clock.</p>
+        <p>When you watch footage of a real wheel, keep two more things in mind.</p>
+        <ul>
+          <li><strong>Identical spokes.</strong> If a wheel has six identical, evenly spaced spokes, the pattern repeats every 60°. Track a unique feature like the tire valve and it takes a full turn for that feature to come back around.</li>
+          <li><strong>How long the shutter stays open.</strong> A longer exposure smears the dot into an arc. A shorter exposure can give you a sharper dot even if the time between frames stays exactly the same.</li>
+        </ul>
+        <p>Next time you see a wheel spinning backward on screen, look for a mark that appears just once on the wheel. Follow it frame by frame. Even if you can see exactly where it is in every photo, take a moment before you decide which way it’s turning. Remember the paper clock. It took one extra snapshot, halfway between clicks, to tell the two paths apart.</p>
+      </section>
+    </article>
+  </main>
+
+  <aside id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Reader comments</h2>
+    <p><strong>Alan</strong> I drew two clock faces and used a different color for each round. When I lined them up, every single dot matched.</p>
+    <p hidden>The hidden test phrase “blue paper pinwheel” should stay out of the visible selection.</p>
+    <button id="load" type="button" aria-controls="replies" aria-expanded="false">Load next comment</button>
+    <div id="replies" aria-live="polite"></div>
+  </aside>
+  <script>
+    const button = document.getElementById('load');
+    button.addEventListener('click', () => {
+      const reply = document.createElement('p');
+      reply.id = 'late-comment';
+      reply.textContent = 'Xiaoman I added a red hand to the clock. In the two halfway shots, the hand pointed in opposite directions, exactly half a turn apart.';
+      document.getElementById('replies').appendChild(reply);
+      button.setAttribute('aria-expanded', 'true');
+      button.textContent = 'All comments loaded';
+      button.disabled = true;
+    }, { once: true });
+  </script>
+</body>
+</html>

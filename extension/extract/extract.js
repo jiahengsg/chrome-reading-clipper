@@ -82,7 +82,8 @@
     if (!src) return alt;
     images.push({ el, src, alt });
     const label = alt.replace(/[\\[\]]/g, "\\$&");
-    return /^(data|blob|file):/.test(src) ? `[图片${label ? " " + label : ""}]` :
+    const imageName = globalThis.ReadingLanguage?.current === 'zh-CN' ? "图片" : "Image";
+    return /^(data|blob|file):/.test(src) ? `[${imageName}${label ? " " + label : ""}]` :
       `![${label}](${destination(src)})`;
   }
 

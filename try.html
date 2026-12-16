@@ -1,10 +1,222 @@
 <!doctype html>
-<html lang="zh-CN">
+<html data-demo>
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>车轮为什么会倒着转？ · 格间</title>
-  <style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading Clipper</title>
+</head>
+<body>
+<template id="en" data-title="Why do wheels seem to spin backward? · Between Frames"><style>
+    :root {
+      --ink: #182f2e;
+      --muted: #526a65;
+      --teal: #08665e;
+      --rust: #ac4215;
+      --line: #ccd6cd;
+      --paper: #fbfaf5;
+      --serif: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.75 system-ui, sans-serif;
+    }
+    a { color: var(--teal); text-underline-offset: .25em; }
+    a:hover { color: var(--rust); }
+    :focus-visible { outline: 3px solid var(--rust); outline-offset: 4px; }
+    :target { scroll-margin-top: 1.5rem; }
+    nav, main, aside { width: min(100% - 40px, 43rem); margin-inline: auto; }
+    nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .6em 1.4em;
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--line);
+      font-size: .87rem;
+    }
+    nav a { text-decoration: none; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .45em;
+      margin-right: auto;
+      font: bold 1.35rem var(--serif);
+      letter-spacing: .025em;
+    }
+    .brand::before {
+      content: "";
+      width: .86em;
+      height: .86em;
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 22%, #dd6127 15%, transparent 18%);
+    }
+    header { padding-block: clamp(2.8rem, 8vw, 4.6rem) .6rem; }
+    .issue, .num { color: var(--rust); font: bold .84rem/1.5 system-ui, sans-serif; letter-spacing: .14em; }
+    h1, h2 { font-family: var(--serif); text-wrap: balance; }
+    h1 { margin: .8rem 0 1.15rem; font-size: clamp(1.65rem, 8.1vw, 3.55rem); line-height: 1.24; }
+    h2 { margin: 2.8rem 0 .9rem; font-size: clamp(1.32rem, 5vw, 1.75rem); line-height: 1.5; }
+    .num { margin-right: .8rem; vertical-align: middle; }
+    p { margin: 0 0 1em; }
+    .lead { color: #375753; font: 1.19rem/1.8 var(--serif); }
+    figure { margin: 1.6rem 0 2rem; }
+    img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    figcaption, caption { font-size: .89rem; color: var(--muted); text-align: left; line-height: 1.7; }
+    figcaption { margin-top: .72rem; }
+    figcaption b { color: var(--teal); margin-right: .6em; }
+    blockquote {
+      margin: 1.7rem 0;
+      padding: .45rem 0 .45rem 1.3rem;
+      border-left: 3px solid #d96129;
+      font: bold 1.21rem/1.8 var(--serif);
+      color: var(--teal);
+    }
+    blockquote p, aside p:last-child { margin: 0; }
+    code { font: .91em/1.75 ui-monospace, Menlo, Consolas, monospace; }
+    pre { padding: 1.25rem; overflow-x: auto; border-radius: 6px; background: #133838; color: #f5f7e9; line-height: 1.5; }
+    li { margin-bottom: .46em; }
+    li::marker { color: var(--teal); font-weight: bold; }
+    ul, ol { padding-left: 1.55em; }
+    table { width: 100%; margin: 1.65rem 0; border-collapse: collapse; font-size: clamp(.83rem, 3vw, 1rem); font-variant-numeric: tabular-nums; }
+    caption { padding-bottom: .65rem; }
+    th, td { padding: .56em .42em; text-align: right; border-bottom: 1px solid var(--line); }
+    th:first-child { text-align: left; }
+    thead { background: #deebe4; }
+    .reverse { color: var(--rust); font-weight: bold; }
+    aside { margin-block: 4rem; padding: 1.5rem 0; border-block: 1px solid var(--line); font-size: .95rem; }
+    aside h2 { margin-top: 0; font-size: 1.3rem; }
+    aside strong { color: var(--teal); }
+    button {
+      border: 1px solid var(--teal);
+      background: transparent;
+      color: var(--teal);
+      font: inherit;
+      padding: .3em 1em;
+      border-radius: 2em;
+      cursor: pointer;
+    }
+    button:enabled:hover { background: var(--teal); color: white; }
+    button:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
+    #replies p { margin-top: 1em; }
+  </style>
+  <nav aria-label="On this page">
+    <a href="#story" class="brand">Between Frames</a>
+    <a href="#rates">Frame rates</a>
+    <a href="#experiment">Experiment</a>
+    <a href="#comments">Comments</a>
+  <button id="try" type="button">Toggle clipper</button></nav>
+  <main>
+    <article id="story">
+      <header>
+        <div class="issue">Film Notes / Issue 01</div>
+        <h1>Why do wheels seem to spin backward?</h1>
+        <p class="lead">A car rolls forward, but a bright spot on the rim of one wheel seems to creep backward. Pause the video on any frame and the spot is exactly where it should be. The illusion lies in the gap between frames.</p>
+      </header>
+
+      <p>Picture a black disk with a little orange dot on its rim. You’re looking straight at the disk as it spins clockwise at a steady ten turns per second. A camera next to you takes twelve photos a second. Each exposure is so short that the dot barely blurs.</p>
+      <p>Let’s start with the dot at twelve o’clock in the first photo. Look at the <a href="#frames">four frames below</a> in order. With your finger, trace the shorter arc around the rim from one dot position to the next. Which way does your finger move?</p>
+
+      <figure id="frames">
+        <img width="800" height="316" alt="In frames 0 through 3, the orange dot moves from twelve o’clock to ten, then eight, then six." src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20316%22%20font-family%3D%22system-ui%2Csans-serif%22%20fill%3D%22%23f9f6eb%22%3E%0A%3Ctitle%3EFour%20positions%20of%20the%20dot%20on%20the%20rim%20at%2012%20frames%20per%20second%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22316%22%20fill%3D%22%23113e40%22%2F%3E%0A%3Ctext%20x%3D%2235%22%20y%3D%2243%22%20font-size%3D%2223%22%20fill%3D%22%23b3ddd1%22%3E12%20frames%20per%20second%3C%2Ftext%3E%0A%3Ctext%20x%3D%22764%22%20y%3D%2243%22%20font-size%3D%2223%22%20text-anchor%3D%22end%22%20fill%3D%22%23b3ddd1%22%3E10%20turns%20per%20second%20clockwise%3C%2Ftext%3E%0A%3Cpath%20d%3D%22M34%2065H766%22%20stroke%3D%22%2347716e%22%2F%3E%0A%3Cdefs%3E%0A%3Cg%20id%3D%22wheel%22%3E%0A%3Ccircle%20r%3D%2273%22%20fill%3D%22%23195153%22%20stroke%3D%22%23a0c8bb%22%20stroke-width%3D%222%22%2F%3E%0A%3Ccircle%20r%3D%2263%22%20fill%3D%22none%22%20stroke%3D%22%238fbbb4%22%20stroke-width%3D%227%22%20stroke-dasharray%3D%221.1%205.497%22%2F%3E%0A%3Cpath%20d%3D%22M0%20-75v13M0%2075v-13M75%200H62M-75%200H-62%22%20stroke%3D%22%23f7f4e9%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20r%3D%228%22%20fill%3D%22%230c3233%22%20stroke%3D%22%23c2dfd5%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20id%3D%22mark%22%3E%0A%3Cpath%20d%3D%22M0%20-12V-55%22%20stroke%3D%22%23ff9c61%22%20stroke-width%3D%223%22%2F%3E%0A%3Ccircle%20cy%3D%22-65%22%20r%3D%2212%22%20fill%3D%22%23ff9858%22%20stroke%3D%22%23ffdfbb%22%20stroke-width%3D%223%22%2F%3E%0A%3C%2Fg%3E%0A%3C%2Fdefs%3E%0A%3Cg%20transform%3D%22translate(112%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(0)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%200%20%C2%B7%200%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(304%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(300)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%201%20%C2%B7%20300%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(496%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(240)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%202%20%C2%B7%20240%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(688%20166)%22%20text-anchor%3D%22middle%22%3E%0A%3Cuse%20href%3D%22%23wheel%22%2F%3E%3Cuse%20href%3D%22%23mark%22%20transform%3D%22rotate(180)%22%2F%3E%0A%3Ctext%20y%3D%22114%22%20font-size%3D%2224%22%3EFrame%203%20%C2%B7%20180%C2%B0%3C%2Ftext%3E%3C%2Fg%3E%0A%3C%2Fsvg%3E">
+        <figcaption><b>Figure 1</b> Measure angles clockwise from 0° at the top. The frames are one twelfth of a second apart. The dot seems to slip back two hour marks with each frame.</figcaption>
+      </figure>
+
+      <section>
+        <h2 id="steps"><span class="num">01</span> Can a photo count turns?</h2>
+        <p>Between the first two photos, the disk makes 10 ÷ 12 turns. That’s exactly 300°. Start at twelve o’clock and go 300° clockwise. You’ll land at ten o’clock. Go 60° counterclockwise from the same starting point and you’ll land there too. A photo tells you exactly where the dot ended up, but it can’t tell you which way the dot went.</p>
+        <p>Take the shorter route between each pair of frames and the dot moves 60° counterclockwise each time. Twelve steps a second add up to 720° counterclockwise, or two full turns backward every second. When different motions produce the same sequence of samples, we call it <strong>aliasing</strong>.</p>
+        <blockquote>
+          <p>If two spins differ by a whole number of turns each time the shutter clicks, the dot will land in the same spot in every photo.</p>
+        </blockquote>
+        <p>Keep a running tally of turns on paper. Count clockwise turns as positive and counterclockwise turns as negative. Both lines below start at zero. By frame 1 they’re one turn apart. By frame 2 the gap is two turns, and by frame 3 it’s three. The lines keep getting farther apart, yet the two spins put the dot in the same place in every frame.</p>
+
+        <figure id="turns">
+          <img width="800" height="410" alt="The horizontal axis shows the frame number and the vertical axis shows total turns. The solid line rises from 0 to +2.5 turns. The dashed line falls from 0 to −0.5 turns. The gap at the four sampling times is 0, 1, 2 and 3 turns, respectively." src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20800%20410%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2222%22%20fill%3D%22%23183d3c%22%3E%0A%3Ctitle%3EThe%20same%20four%20frames%20show%20either%20two%20and%20a%20half%20turns%20forward%20or%20half%20a%20turn%20backward%3C%2Ftitle%3E%0A%3Crect%20width%3D%22800%22%20height%3D%22410%22%20fill%3D%22%23e9efe9%22%2F%3E%0A%3Ctext%20x%3D%2236%22%20y%3D%2244%22%3ETotal%20turns%3C%2Ftext%3E%0A%3Cg%20stroke%3D%22%23bdcfc7%22%20stroke-width%3D%221.5%22%3E%0A%3Cpath%20d%3D%22M92%2080H595M92%20120H595M92%20160H595M92%20200H595M92%20240H595M92%20320H595%22%2F%3E%0A%3Cpath%20d%3D%22M92%2080V340M252%2080V340M412%2080V340M572%2080V340%22%20stroke-dasharray%3D%225%205%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280H595%22%20stroke%3D%22%2377928a%22%20stroke-width%3D%222%22%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20text-anchor%3D%22end%22%3E%3Ctext%20x%3D%2274%22%20y%3D%2288%22%3E2.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22128%22%3E2%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22168%22%3E1.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22208%22%3E1%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22248%22%3E0.5%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22288%22%3E0%3C%2Ftext%3E%3Ctext%20x%3D%2274%22%20y%3D%22328%22%3E%E2%88%920.5%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cpath%20d%3D%22M92%20280L572%2080%22%20fill%3D%22none%22%20stroke%3D%22%23086963%22%20stroke-width%3D%225%22%2F%3E%0A%3Cpath%20d%3D%22M92%20280L572%20320%22%20fill%3D%22none%22%20stroke%3D%22%23b44a1a%22%20stroke-width%3D%225%22%20stroke-dasharray%3D%2211%207%22%2F%3E%0A%3Cg%20transform%3D%22translate(92%200)%22%3E%0A%3Ccircle%20cy%3D%22280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%200%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(252%200)%22%3E%0A%3Ccircle%20cy%3D%22213.33%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22293.33%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%201%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(412%200)%22%3E%0A%3Ccircle%20cy%3D%22146.67%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22306.67%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%202%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(572%200)%22%3E%0A%3Ccircle%20cy%3D%2280.00%22%20r%3D%228%22%20fill%3D%22%23086963%22%2F%3E%0A%3Ccircle%20cy%3D%22320.00%22%20r%3D%228%22%20fill%3D%22%23b44a1a%22%2F%3E%0A%3Ctext%20y%3D%22379%22%20text-anchor%3D%22middle%22%3EFrame%203%3C%2Ftext%3E%3C%2Fg%3E%0A%3Cg%20font-weight%3D%22bold%22%20font-size%3D%2223%22%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%2289%22%20fill%3D%22%23086963%22%3E%2B2.5%20turns%3C%2Ftext%3E%0A%3Ctext%20x%3D%22610%22%20y%3D%22329%22%20fill%3D%22%23ad4214%22%3E%E2%88%920.5%20turns%3C%2Ftext%3E%0A%3C%2Fg%3E%0A%3Cpath%20d%3D%22M572%20104V296M563%20113L572%20104L581%20113M563%20287L572%20296L581%20287%22%20fill%3D%22none%22%20stroke%3D%22%23607973%22%20stroke-width%3D%222%22%2F%3E%0A%3Ctext%20x%3D%22597%22%20y%3D%22208%22%3E3%20turns%20apart%3C%2Ftext%3E%0A%3C%2Fsvg%3E">
+          <figcaption><b>Figure 2</b> The solid line shows how the disk actually spins. The dashed line shows what we infer by taking the shortest path. From frame 0 to frame 3 there are only three intervals, a quarter of a second in all.</figcaption>
+        </figure>
+        <p>With just those four photos to go on, you could also guess that the disk spins clockwise at 22 turns per second. That would give it one extra turn between photos. You could film the disk spinning steadily for another minute and all three answers would still fit every photo, as long as the camera kept the same rhythm.</p>
+      </section>
+
+      <section>
+        <h2 id="rates"><span class="num">02</span> Turn up the frame rate</h2>
+        <p>Keep the disk spinning at ten turns per second. Now vary the frame rate, measured in frames per second (fps). First, work out how far the disk actually turns between photos. Then add or subtract full turns until you get the angle closest to zero. The last column shows how fast the disk appears to spin when you play the video back in real time. A plus sign means clockwise and a minus sign means counterclockwise.</p>
+        <table>
+          <caption>Table 1 How the same dot appears at five frame rates</caption>
+          <thead>
+            <tr><th scope="col">Frame rate (fps)</th><th scope="col">Actual angle</th><th scope="col">Shortest angle</th><th scope="col">Apparent turns/s</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">10</th><td>360°</td><td>0°</td><td>0</td></tr>
+            <tr class="reverse"><th scope="row">12</th><td>300°</td><td>−60°</td><td>−2</td></tr>
+            <tr><th scope="row">20</th><td>180°</td><td>±180°</td><td>Ambiguous</td></tr>
+            <tr><th scope="row">24</th><td>150°</td><td>+150°</td><td>+10</td></tr>
+            <tr><th scope="row">30</th><td>120°</td><td>+120°</td><td>+10</td></tr>
+          </tbody>
+        </table>
+        <p>At ten frames per second, the dot stays at twelve o’clock. Double the frame rate and it jumps back and forth between twelve and six. Either way around the clock, the trip takes exactly half a turn. There’s no shorter path to tell us which way the disk is spinning.</p>
+        <p>If we know in advance that the disk can’t spin faster than ten turns per second, we can set the camera to capture <strong>more than twenty frames per second</strong>. The dot will then travel less than half a turn between any two consecutive exposures. That speed limit matters. It rules out all the explanations that sneak in an extra turn.</p>
+      </section>
+
+      <section>
+        <h2 id="calculation"><span class="num">03</span> A few lines of code to find the direction</h2>
+        <p>If a full turn is 1, half a turn is 0.5. The Python function below uses the remainder operator to discard whole turns, then works out which way around is shorter. Pass in the actual speed and the frame rate. The function returns the apparent speed in turns per second, assuming the dot takes the shortest path. When the two positions are exactly half a turn apart, it returns <code>None</code> because either direction is possible.</p>
+        <pre><code class="language-python">def apparent_speed(turns_per_second, fps):
+    step = turns_per_second % fps
+    if 2 * step == fps:
+        return None
+    if 2 * step &gt; fps:
+        step -= fps
+    return step
+
+for fps in (10, 12, 20, 24, 30):
+    print(fps, apparent_speed(10, fps))</code></pre>
+        <p>We can do the math directly in turns per second. One extra turn between frames adds up to <code>fps</code> extra turns per second. So we can divide the speed by the frame rate and keep the remainder. At twelve frames per second, the remainder is 10. That’s more than half of 12, so we subtract 12 to get −2. That’s the speed shown by <a href="#turns">the dashed line in Figure 2</a>.</p>
+        <p>The code also explains a curious effect. Keep the camera at twelve frames per second and speed up the disk from ten to eleven turns per second. The backward spin on screen actually slows down. At twelve turns per second the dot stops. At thirteen it starts creeping forward.</p>
+      </section>
+
+      <section>
+        <h2 id="experiment"><span class="num">04</span> Make a movie with pen and paper</h2>
+        <p>Draw a clock face on a sheet of paper and use a coin for the dot. Ask a friend to turn away. Each time you say “Click!” have them glance back and jot down the coin’s position.</p>
+        <ol>
+          <li>Put the coin at twelve o’clock and call out “Click!” to record the starting position. Move the coin clockwise by ten hour marks, then call out “Click!” again. Make three moves in all, taking a snapshot after each one.</li>
+          <li>Return the coin to twelve and take another set of snapshots at the same pace. This time, move the coin counterclockwise by two hour marks at a time.</li>
+          <li>Lay the two sets of notes side by side. Pick either round and repeat it, taking one extra snapshot halfway through the first move.</li>
+        </ol>
+        <p>That extra snapshot gives the game away. Halfway through the first move in round one, the coin is at five o’clock. In round two, it’s at eleven. Until now, every pair of snapshots matched. At the halfway point, the coin lands on opposite sides of the clock.</p>
+        <p>When you watch footage of a real wheel, keep two more things in mind.</p>
+        <ul>
+          <li><strong>Identical spokes.</strong> If a wheel has six identical, evenly spaced spokes, the pattern repeats every 60°. Track a unique feature like the tire valve and it takes a full turn for that feature to come back around.</li>
+          <li><strong>How long the shutter stays open.</strong> A longer exposure smears the dot into an arc. A shorter exposure can give you a sharper dot even if the time between frames stays exactly the same.</li>
+        </ul>
+        <p>Next time you see a wheel spinning backward on screen, look for a mark that appears just once on the wheel. Follow it frame by frame. Even if you can see exactly where it is in every photo, take a moment before you decide which way it’s turning. Remember the paper clock. It took one extra snapshot, halfway between clicks, to tell the two paths apart.</p>
+      </section>
+    </article>
+  </main>
+
+  <aside id="comments" aria-labelledby="comments-title">
+    <h2 id="comments-title">Reader comments</h2>
+    <p><strong>Alan</strong> I drew two clock faces and used a different color for each round. When I lined them up, every single dot matched.</p>
+    <p hidden>The hidden test phrase “blue paper pinwheel” should stay out of the visible selection.</p>
+    <button id="load" type="button" aria-controls="replies" aria-expanded="false">Load next comment</button>
+    <div id="replies" aria-live="polite"></div>
+  </aside>
+  <script>
+    const button = document.getElementById('load');
+    button.addEventListener('click', () => {
+      const reply = document.createElement('p');
+      reply.id = 'late-comment';
+      reply.textContent = 'Xiaoman I added a red hand to the clock. In the two halfway shots, the hand pointed in opposite directions, exactly half a turn apart.';
+      document.getElementById('replies').appendChild(reply);
+      button.setAttribute('aria-expanded', 'true');
+      button.textContent = 'All comments loaded';
+      button.disabled = true;
+    }, { once: true });
+  </script>
+</template>
+<template id="zh-CN" data-title="车轮为什么会倒着转？ · 格间"><style>
     :root {
       --ink: #182f2e;
       --muted: #526a65;
@@ -98,16 +310,7 @@
     button:enabled:hover { background: var(--teal); color: white; }
     button:disabled { cursor: default; color: var(--muted); border-color: var(--line); }
     #replies p { margin-top: 1em; }
-
-    @media(min-width:1050px) and (max-width:1450px) {
-      html:has([data-reading-clipper]:not([data-left])) body { padding-right: 360px }
-      html:has([data-reading-clipper][data-left]) body { padding-left: 360px }
-    }
-    @media(max-width:640px) { nav a:not(.brand) { display:none } }
-    #try { background:var(--teal); color:white; padding:.2em 1em }
-    </style>
-</head>
-<body>
+  </style>
   <nav aria-label="页内导航">
     <a href="#story" class="brand">格间</a>
     <a href="#rates">帧率对照</a>
@@ -131,7 +334,7 @@
       </figure>
 
       <section>
-        <h2 id="steps"><span class="num">01</span>一张照片能记住几圈？</h2>
+        <h2 id="steps"><span class="num">01</span> 一张照片能记住几圈？</h2>
         <p>从第一张照片到第二张，圆盘实际走了 10 ÷ 12 圈，换算成角度正好是 300°。沿顺时针走 300°，终点在十点钟方向。从原位逆时针走 60°，终点也在那里。照片可以精确记录这个位置，却没有地方写下圆点绕过了哪一边。</p>
         <p>在每对相邻帧之间都选较短的路，就会得到一次逆时针 60° 的移动。这样的移动每秒发生十二次，累计是逆时针 720°，也就是每秒倒转两圈。这种把不同运动记录成同一串样本的现象叫作<strong>混叠</strong>。</p>
         <blockquote>
@@ -147,7 +350,7 @@
       </section>
 
       <section>
-        <h2 id="rates"><span class="num">02</span>把相机调快一点</h2>
+        <h2 id="rates"><span class="num">02</span> 把相机调快一点</h2>
         <p>保持圆盘每秒十圈，试着改变帧率，也就是相机一秒钟拍下的画面数。先算出两张照片之间真实转过的角度，再减去或加上整圈，直到得到绝对值最小的角度。下表最后一列按原速播放计算，正号表示顺时针，负号表示逆时针。</p>
         <table>
           <caption>表 1　同一枚圆点在五种帧率下的表现</caption>
@@ -167,7 +370,7 @@
       </section>
 
       <section>
-        <h2 id="calculation"><span class="num">03</span>用几行代码算出方向</h2>
+        <h2 id="calculation"><span class="num">03</span> 用几行代码算出方向</h2>
         <p>把一圈写成 1，半圈就是 0.5。下面的 Python 函数先用取余运算丢掉整圈，再判断从哪一边走更近。输入真实转速和帧率，输出按最短路径得到的每秒圈数。正好相差半圈时，用 <code>None</code> 表示方向无法确定。</p>
         <pre><code class="language-python">def apparent_speed(turns_per_second, fps):
     step = turns_per_second % fps
@@ -184,7 +387,7 @@ for fps in (10, 12, 20, 24, 30):
       </section>
 
       <section>
-        <h2 id="experiment"><span class="num">04</span>用纸和笔拍一段电影</h2>
+        <h2 id="experiment"><span class="num">04</span> 用纸和笔拍一段电影</h2>
         <p>在纸上画出钟面，准备一枚硬币当作圆点。请朋友背过身去，只在你说“拍”时回头看一眼，并把硬币的位置记下来。</p>
         <ol>
           <li>先把硬币放在十二点，拍下起点。接着每次顺时针移动十个小时刻度，每走完一次就拍一张，连续移动三次。</li>
@@ -221,6 +424,56 @@ for fps in (10, 12, 20, 24, 30):
       button.disabled = true;
     }, { once: true });
   </script>
+</template>
+<script>
+(() => {
+  'use strict';
+
+  // The extension must never read from or write to a visited site's storage.
+  const extension = Boolean(globalThis.chrome?.runtime?.id);
+  const webKey = !extension && document.documentElement.hasAttribute('data-demo')
+    ? 'reading-clipper-demo-language' : 'reading-clipper-language';
+
+  function resolve(locale, saved) {
+    if (saved === 'en' || saved === 'zh-CN') return saved;
+    const tag = String(locale).replaceAll('_', '-').toLowerCase();
+    return /^zh-(hans|cn|sg)(-|$)/.test(tag) ? 'zh-CN' : 'en';
+  }
+
+  const locale = extension ? chrome.i18n.getUILanguage() : navigator.language;
+  let current = resolve(locale);
+  let ready;
+  if (extension) {
+    ready = chrome.storage.local.get('language').then(({language}) => {
+      current = resolve(locale, language);
+    }).catch(() => {}); // With storage unavailable, use the browser UI language.
+  } else {
+    try { current = resolve(locale, localStorage.getItem(webKey)); } catch {}
+  }
+
+  function set(language) {
+    current = resolve(locale, language);
+    if (extension) return chrome.storage.local.set({language: current});
+    try { localStorage.setItem(webKey, current); } catch {}
+    window.dispatchEvent(new Event('reading-clipper-language'));
+  }
+
+  globalThis.ReadingLanguage = {get current() { return current; }, resolve, ready, set};
+})();
+
+const article = document.getElementById(ReadingLanguage.current);
+document.documentElement.lang = ReadingLanguage.current;
+document.title = article.dataset.title;
+document.body.append(document.importNode(article.content, true));
+</script>
+<style>
+  @media(min-width:1050px) and (max-width:1450px) {
+    html:has([data-reading-clipper]:not([data-left])) body { padding-right: 370px }
+    html:has([data-reading-clipper][data-left]) body { padding-left: 370px }
+  }
+  @media(max-width:720px) { nav a:not(.brand) { display:none } }
+  #try { background:var(--teal); color:white; padding:.2em 1em }
+</style>
 <script>
 function toggleClipper() {
 (() => {
@@ -307,7 +560,8 @@ function toggleClipper() {
     if (!src) return alt;
     images.push({ el, src, alt });
     const label = alt.replace(/[\\[\]]/g, "\\$&");
-    return /^(data|blob|file):/.test(src) ? `[图片${label ? " " + label : ""}]` :
+    const imageName = globalThis.ReadingLanguage?.current === 'zh-CN' ? "图片" : "Image";
+    return /^(data|blob|file):/.test(src) ? `[${imageName}${label ? " " + label : ""}]` :
       `![${label}](${destination(src)})`;
   }
 
@@ -651,10 +905,10 @@ function toggleClipper() {
 
   function asPNG(canvas) {
     return new Promise((resolve, reject) => canvas.toBlob(blob =>
-      blob ? resolve(blob) : reject(Error('无法生成图片')), 'image/png'));
+      blob ? resolve(blob) : reject(Error('PNG encoding failed')), 'image/png'));
   }
 
-  function sheet(images) {
+  function sheet(images, zh) {
     if (images.length === 1) return images[0].canvas;
     const width = Math.max(640, ...images.map(i => i.canvas.width));
     const height = images.reduce((n, i) => n + i.canvas.height + 54, 0);
@@ -670,7 +924,7 @@ function toggleClipper() {
     let y = 0;
     for (const {canvas, index} of images) {
       ctx.fillStyle = '#175749';
-      ctx.fillText('图 ' + index, 12, y + 31);
+      ctx.fillText((zh ? '图 ' : 'Figure ') + index, 12, y + 31);
       ctx.drawImage(canvas, (width - canvas.width) / 2, y + 42);
       y += canvas.height + 54;
     }
@@ -691,21 +945,27 @@ function toggleClipper() {
     document.body.append(input);
     try {
       input.select();
-      if (!document.execCommand('copy')) throw Error('无法复制');
+      if (!document.execCommand('copy')) throw Error('Copy failed');
     } finally { input.remove(); }
   }
 
-  async function copy(blocks, mode) {
+  async function copy(blocks, mode, language = globalThis.ReadingLanguage?.current) {
+    const zh = language === 'zh-CN';
     const text = plain(blocks);
     const pictures = blocks.flatMap(b => b.images);
+    const links = pictures.some(p => /^https?:/.test(p.src) && text.includes(p.src.replaceAll('(', '%28').replaceAll(')', '%29')));
+    const textNotice = links
+      ? (zh ? '已复制文字和图片链接。' : 'Copied text and image links.')
+      : (zh ? '已复制文字。' : 'Copied text.');
     if (mode === 'text' || !pictures.length) {
       await textOnly(text);
-      return pictures.length ? '已复制文字和可用的图片链接。' : '已复制文字。';
+      return textNotice;
     }
     if (!navigator.clipboard?.write) {
-      if (mode === 'images') return '此页不支持复制图片，请在 HTTPS 网页使用。';
+      const warning = zh ? '此页不支持复制图片，请在 HTTPS 网页使用。' : 'Use an HTTPS page to copy images.';
+      if (mode === 'images') return warning;
       await textOnly(text);
-      return '此页不支持复制图片，已复制文字和图片链接。';
+      return textNotice + (zh ? '' : ' ') + warning;
     }
     // Bound the amount of decoded image data kept in memory on very long posts.
     const images = [];
@@ -722,11 +982,12 @@ function toggleClipper() {
     }
     const missing = pictures.length - images.length;
     if (!images.length) {
-      if (mode === 'images') return '图片无法读取。可试试右键复制原图。';
+      const warning = zh ? '图片无法读取，可试试右键复制原图。' : 'Image unavailable. Try right-clicking the original to copy it.';
+      if (mode === 'images') return warning;
       await textOnly(text);
-      return '图片无法读取，已复制文字和可用的图片链接。';
+      return textNotice + (zh ? '' : ' ') + warning;
     }
-    const data = {'image/png': await asPNG(sheet(images))};
+    const data = {'image/png': await asPNG(sheet(images, zh))};
     if (mode === 'mixed') {
       const byPicture = new Map(images.map(i => [i.picture, i]));
       const html = blocks.map(b => {
@@ -740,6 +1001,13 @@ function toggleClipper() {
       data['text/html'] = new Blob([html], {type:'text/html'});
     }
     await navigator.clipboard.write([new ClipboardItem(data)]);
+    if (!zh) {
+      const count = images.length;
+      const label = mode === 'mixed' ? 'Copied text and ' : 'Copied ';
+      const note = missing ? ` ${missing} skipped. Try a smaller batch.` :
+        mode === 'mixed' ? ' Check that both appear when you paste.' : '';
+      return label + count + (count === 1 ? ' image.' : ' images in one PNG.') + note;
+    }
     const label = mode === 'mixed' ? '已复制文字和 ' : '已复制 ';
     const note = missing ? '，另有 ' + missing + ' 张未复制，可分批选择或右键复制原图。'
       : mode === 'mixed' ? '。粘贴后若缺图或文字，可单独补复制。' : '。';
@@ -749,7 +1017,7 @@ function toggleClipper() {
   globalThis.ReadingCopy = {plain, copy};
 })();
 
-(() => {
+(async () => {
   'use strict';
   if (globalThis.dismissReadingClipper) {
     globalThis.dismissReadingClipper();
@@ -759,6 +1027,9 @@ function toggleClipper() {
   const {collect, fromRange} = globalThis.ReadingExtract;
   const {copy, plain} = globalThis.ReadingCopy;
   const startingRange = selectedRange();
+  const language = globalThis.ReadingLanguage;
+  if (language.ready) await language.ready;
+  const t = (en, zh) => language.current === 'zh-CN' ? zh : en;
   const host = document.createElement('div');
   host.setAttribute('data-reading-clipper', '');
   const root = host.attachShadow({mode: 'open'});
@@ -783,14 +1054,14 @@ function toggleClipper() {
     :host([data-left]) {left:16px!important;right:auto!important}
     * {box-sizing:border-box}
     [hidden] {display:none!important}
-    section {display:flex;flex-direction:column;width:min(340px, 100vw - 32px);max-height:calc(100dvh - 32px);
+    section {display:flex;flex-direction:column;width:min(352px, 100vw - 32px);max-height:calc(100dvh - 32px);
       overflow:auto;border:1px solid #d5ded8;border-radius:17px;background:#fff;
       box-shadow:0 10px 48px #0c342927,0 2px 6px #0e352314;color:#193d36;
       font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
       color-scheme:light;letter-spacing:0;text-align:left;overscroll-behavior:contain}
     header, .row, .sub, .line, .meta, .main {display:flex;align-items:center}
     header {padding:13px 13px 10px 17px;gap:5px}
-    strong {font-size:17px;letter-spacing:1px;margin-left:4px;font-weight:700}
+    strong {font-size:17px;letter-spacing:-.02em;margin-left:4px;white-space:nowrap;font-weight:700}
     svg {width:17px;height:17px;display:block;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;
       stroke-linecap:round;stroke-linejoin:round}
     header>svg {width:25px;height:25px;background:#116654;padding:4px;border-radius:7px;color:#fff}
@@ -801,15 +1072,17 @@ function toggleClipper() {
     button:focus-visible {outline:2px solid #1e9376;outline-offset:-2px}
     button.icon {height:28px;width:28px;padding:0;color:#516760;flex:none}
     .spacer {flex:1}
-    .row {margin:3px 16px 0;gap:6px;font-size:13px}
-    .row button {background:#f0f5f2;flex:1;padding:7px 4px}
+    .row {margin:3px 16px 0;gap:5px;font-size:13px;flex-wrap:wrap}
+    .row button {background:#f0f5f2;flex:1 0 auto;padding:7px 5px}
+    .row .clear {background:none;color:#526961}
+    section:lang(en) .row svg {display:none}
     .row button:not(:disabled):hover, .sub button:not(:disabled):hover {background:#deefe7}
     p {margin:0}
-    .help {padding:10px 17px 14px;color:#536b64;font-size:12px}
-    .meta {margin:0 16px;border-top:1px solid #e2ebe6;padding:11px 0 9px;gap:4px}
+    .help {padding:10px 17px 12px;color:#536b64;font-size:13px;text-wrap:pretty}
+    .meta {margin:0 16px;border-top:1px solid #e2ebe6;padding:10px 0;gap:4px;flex-wrap:wrap}
     .meta b {font-variant-numeric:tabular-nums;color:#126854;font-size:14px}
     .meta span {font-size:12px;color:#5c716a}
-    .meta button {color:#136c56;font-size:13px;margin-left:auto;padding:4px 5px}
+    .meta button {color:#105945;background:#edf5f1;font-size:13px;font-weight:600;margin-left:auto;padding:5px 8px}
     .list {margin:0 15px 12px;min-height:min(100px,22vh);max-height:42vh;overflow:auto;
       overscroll-behavior:contain;border:1px solid #dce6e1;border-radius:9px;background:#f8faf9}
     .line {gap:5px;padding:9px 6px 9px 11px;align-items:flex-start}
@@ -821,11 +1094,22 @@ function toggleClipper() {
     .main {margin:0 16px;gap:6px}
     .primary {background:#116654;color:#fff;height:41px;flex:1;font-weight:600}
     button.primary:not(:disabled):hover {background:#095443;color:#fff}
-    .sub {margin:6px 16px 0;gap:6px;font-size:13px}
-    .sub button {flex:1;border:1px solid #dbe4e0}
+    .sub {margin:6px 16px 0;gap:6px;font-size:13px;flex-wrap:wrap}
+    .sub button {flex:1 0 auto;border:1px solid #dbe4e0}
     output {margin:10px 17px 15px;font-size:12px;color:#587068;display:block;min-height:18px}
     output[data-notice] {color:#0b604e;font-weight:500}
-    .compact {width:auto;border-radius:14px}
+    .compact {width:fit-content;max-width:calc(100vw - 32px);border-radius:14px}
+    .compact strong {display:none}
+    @media (max-width:385px) {
+      header {gap:2px;padding:10px}
+      strong {font-size:15px}
+      .row {display:grid;grid-template-columns:1fr 1fr}
+      .meta {margin-inline:10px}
+    }
+    @media (max-width:340px) {
+      header>svg {display:none}
+      header {flex-wrap:wrap}
+    }
     .compact header {padding:8px 10px 8px 12px}
     .compact > :not(header),.compact .move {display:none}
   `);
@@ -840,6 +1124,7 @@ function toggleClipper() {
     return el;
   }
   const paths = {
+    globe: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c-5 4-5 14 0 18 5-4 5-14 0-18Z',
     book: 'M4 5q4-2 8 1 4-3 8-1v14q-4-2-8 1-4-3-8-1ZM12 6v14',
     move: 'M3 12h18M7 8l-4 4 4 4m10-8 4 4-4 4',
     close: 'M6 6l12 12M18 6 6 18', shrink: 'M5 12h14', expand:'M5 12h14M12 5v14',
@@ -857,48 +1142,71 @@ function toggleClipper() {
     parent.append(svg);
     return path;
   }
-  function button(parent, label, handler, symbol, cls) {
+  const labels = {
+    language: ['Switch to Simplified Chinese', '切换为英文'],
+    move: ['Move to the other side', '换到另一侧'],
+    collapse: ['Collapse panel', '收起面板'],
+    expand: ['Expand panel', '展开面板'],
+    close: ['Close Reading Clipper (Esc)', '退出摘读 (Esc)'],
+    select: ['Select article', '选正文'],
+    headings: ['Add headings', '补标题'],
+    scan: ['Rescan', '重新识别'],
+    clear: ['Clear', '清空'],
+    preview: ['Preview', '预览'],
+    hide: ['Hide', '收起'],
+    mixed: ['Copy text & images', '复制图文'],
+    copy: ['Copy text', '复制文字'],
+    links: ['Text & image links', '文字和图片链接'],
+    images: ['Images only', '只复制图片'],
+    remove: ['Remove this item', '移除此段']
+  };
+
+  function label(btn, key) {
+    const value = t(...labels[key]);
+    btn.setAttribute('aria-label', value);
+    btn.title = value;
+    const span = btn.querySelector('span');
+    if (span) span.textContent = value;
+  }
+  function button(parent, key, handler, symbol, cls) {
     const btn = make(parent,'button',cls);
     btn.type = 'button';
-    btn.title = label;
-    btn.setAttribute('aria-label',label);
+    btn.dataset.action = key;
     if (symbol) icon(btn,symbol);
-    if (!cls?.includes('icon')) make(btn,'span','',label);
+    if (!cls?.includes('icon')) make(btn,'span');
+    label(btn, key);
     btn.addEventListener('click',handler);
     return btn;
   }
   const panel = make(root,'section');
-  panel.lang = 'zh-CN';
-  panel.setAttribute('aria-label','摘读');
+  panel.dir = 'ltr';
   const head = make(panel,'header');
   icon(head,'book');
-  make(head,'strong','','摘读');
+  const brand = make(head,'strong');
   const mini = make(head,'span');
   make(head,'div','spacer');
-  button(head,'换到另一侧',()=>host.toggleAttribute('data-left'),'move','icon move');
-  const fold = button(head,'收起面板',()=>{
+  const switcher = button(head,'language',switchLanguage,'globe','icon');
+  button(head,'move',()=>host.toggleAttribute('data-left'),'move','icon move');
+  const fold = button(head,'collapse',()=>{
     const small = panel.classList.toggle('compact');
-    fold.title = small ? '展开面板' : '收起面板';
-    fold.setAttribute('aria-label',fold.title);
-    fold.querySelector('path').setAttribute('d', paths[small ? 'expand' : 'shrink']);
+    label(fold, small ? 'expand' : 'collapse');
+    fold.querySelector('path').setAttribute('d',paths[small ? 'expand' : 'shrink']);
     mini.hidden = !small;
   },'shrink','icon');
   mini.hidden = true;
-  button(head,'退出摘读 (Esc)',close,'close','icon');
+  button(head,'close',close,'close','icon');
   const row = make(panel,'div','row');
-  button(row,'选正文',()=>scan(true),'select');
-  const addTitles = button(row,'补标题',addHeadings);
-  addTitles.title = '补标题 · 加入所选正文的上级标题';
-  button(row,'重新识别',()=>scan(false),'scan').title = '重新识别新加载的内容，保留已选段落';
-  button(row,'清空',()=>{ picked.clear(); render(); });
-  make(panel,'p','help','点击选整段，拖选摘几句。点「补标题」带上章节。');
+  button(row,'select',()=>scan(true),'select');
+  const addTitles = button(row,'headings',addHeadings);
+  const rescan = button(row,'scan',()=>scan(false),'scan');
+  const clear = button(row,'clear',()=>{ picked.clear(); render(); },null,'clear');
+  const hint = make(panel,'p','help');
   const meta = make(panel,'div','meta');
   const count = make(meta,'b');
   const stats = make(meta,'span');
-  const preview = button(meta,'预览',()=>{
+  const preview = button(meta,'preview',()=>{
     list.hidden = !list.hidden;
     preview.setAttribute('aria-expanded',String(!list.hidden));
-    preview.querySelector('span').textContent = list.hidden ? '预览' : '收起';
     preview.querySelector('path').setAttribute('d',paths[list.hidden ? 'down' : 'up']);
     render();
   },'down');
@@ -906,12 +1214,33 @@ function toggleClipper() {
   const list = make(panel,'div','list');
   list.hidden = true;
   const main = make(panel,'div','main');
-  const mixed = button(main,'复制图文',()=>write('mixed'),'copy','primary');
+  const mixed = button(main,'mixed',()=>write('mixed'),'copy','primary');
   const sub = make(panel,'div','sub');
-  const text = button(sub,'文字和图片链接',()=>write('text'));
-  const images = button(sub,'只复制图片',()=>write('images'));
+  const text = button(sub,'links',()=>write('text'));
+  const images = button(sub,'images',()=>write('images'));
   const status = make(panel,'output');
   status.setAttribute('aria-live','polite');
+
+  function translate() {
+    panel.lang = language.current;
+    brand.textContent = t('Reading Clipper','摘读');
+    panel.setAttribute('aria-label',brand.textContent);
+    panel.querySelectorAll('button').forEach(btn => label(btn, btn.dataset.action));
+    if (panel.classList.contains('compact')) label(fold,'expand');
+    addTitles.title = t('Add the section headings for your selection', '补标题 · 加入所选正文的上级标题');
+    rescan.title = t('Find new content and keep your selection', '重新识别新加载的内容，保留已选段落');
+    hint.textContent = t('Click a block or drag across a sentence. Add headings to keep the section titles.',
+      '点击选整段，拖选摘几句。点「补标题」带上章节。');
+  }
+
+  async function switchLanguage() {
+    const save = language.set(t('zh-CN', 'en'));
+    translate();
+    // Only generated labels change. The page and the selection stay intact.
+    scan(false, true);
+    try { await save; }
+    catch { message(t('Could not save the language for next time.', '未能保存这次语言选择。')); }
+  }
 
   const picked = new Set();
   let blocks = new Map();
@@ -925,7 +1254,7 @@ function toggleClipper() {
     return r.cloneRange();
   }
 
-  function scan(reset) {
+  function scan(reset, languageChanged = false) {
     const all = collect();
     blocks = new Map(all.map(b=>[b.el,b]));
     const previous = [...picked];
@@ -936,10 +1265,14 @@ function toggleClipper() {
     } else {
       for (const old of previous) {
         const current = old.range ? old : blocks.get(old.el);
-        if (current) picked.add(current);
+        if (languageChanged && old.range && old.images.length) {
+          const images = [];
+          const markdown = fromRange(old.range, images);
+          picked.add({range: old.range, markdown, images});
+        } else if (current) picked.add(current);
       }
     }
-    render(reset ? '' : '已重新识别页面，点击新段落即可加入。');
+    render(reset || languageChanged ? '' : t('Rescanned. Click new content to add it.', '已重新识别页面，点击新段落即可加入。'));
   }
 
   // Walk the main article once, keeping just the current section's ancestors.
@@ -961,7 +1294,8 @@ function toggleClipper() {
       if (level) trail.push({block, level, included});
     }
     const added = picked.size - before;
-    render(added ? '已补上 ' + added + ' 个标题，可在预览中移除。' : '没有需要补充的正文标题。');
+    render(added ? t('Added ' + added + (added === 1 ? ' heading.' : ' headings.') + ' Remove any in Preview.',
+      '已补上 ' + added + ' 个标题，可在预览中移除。') : t('No additional headings found.', '没有需要补充的正文标题。'));
   }
 
   function ordered() {
@@ -972,7 +1306,7 @@ function toggleClipper() {
     });
   }
   function message(value) {
-    status.textContent = value || '内容在本机处理，由你粘贴到对话框。';
+    status.textContent = value || t('Processed locally. You choose where to paste.', '内容在本机处理，由你粘贴到对话框。');
     status.toggleAttribute('data-notice',!!value);
   }
   function render(note) {
@@ -984,21 +1318,26 @@ function toggleClipper() {
       selected.forEach(b=>{ if (b.range) highlight.add(b.range); });
       CSS.highlights.set('reading-clipper-selection',highlight);
     }
-    count.textContent = mini.textContent = selected.length + ' 段';
-    stats.textContent = '· ' + plain(selected).length.toLocaleString() + ' 字符 · ' + n + ' 图';
-    mixed.querySelector('span').textContent = n ? '复制图文' : '复制文字';
-    mixed.setAttribute('aria-label',mixed.title = mixed.querySelector('span').textContent);
+    const number = n => n.toLocaleString(language.current);
+    const size = plain(selected).length;
+    count.textContent = mini.textContent = number(selected.length) + t(selected.length === 1 ? ' item' : ' items',' 段');
+    stats.textContent = '· ' + number(size) + t(size === 1 ? ' char' : ' chars', ' 字符') +
+      ' · ' + number(n) + t(n === 1 ? ' image' : ' images', ' 图');
+    label(mixed, n ? 'mixed' : 'copy');
+    label(preview, list.hidden ? 'preview' : 'hide');
+    switcher.disabled = busy;
+    clear.disabled = !selected.length;
     addTitles.disabled = text.disabled = mixed.disabled = busy || !selected.length;
     images.disabled = busy || !n;
     sub.hidden = !n;
     preview.disabled = !selected.length && list.hidden;
     list.replaceChildren();
     if (!list.hidden) {
-      if (!selected.length) make(list,'p','help','点击网页上的一段文字，或用鼠标划选。');
+      if (!selected.length) make(list,'p','help',t('Click a block or highlight text on the page.', '点击网页上的一段文字，或用鼠标划选。'));
       for (const block of selected) {
         const item = make(list,'div','line');
-        make(item,'pre','',block.markdown);
-        button(item,'移除此段',()=>{picked.delete(block); render();},'close','icon');
+        make(item,'pre','',block.markdown).dir = 'auto';
+        button(item,'remove',()=>{picked.delete(block); render();},'close','icon');
       }
     }
     message(note);
@@ -1008,10 +1347,10 @@ function toggleClipper() {
     if (busy || !picked.size) return;
     busy = true;
     const selection = ordered();
-    render(mode === 'text' ? '正在复制…' : '正在准备内容，请保持当前标签页打开。');
+    render(mode === 'text' ? t('Copying…','正在复制…') : t('Copying… Keep this tab open.', '正在准备内容，请保持当前标签页打开。'));
     let note;
     try { note = await copy(selection,mode); }
-    catch { note = '复制失败，请保持本页在前台重试，或单独复制文字。'; }
+    catch { note = t('Copy failed. Keep this tab active and retry, or copy text separately.', '复制失败，请保持本页在前台重试，或单独复制文字。'); }
     busy = false;
     if (!signal.aborted) render(note);
   }
@@ -1030,7 +1369,7 @@ function toggleClipper() {
     }
     picked.add({range, markdown, images});
     getSelection().removeAllRanges();
-    render('已摘取划选文字。可在预览中移除。');
+    render(t('Selection added. You can remove it in Preview.', '已摘取划选文字。可在预览中移除。'));
     return true;
   }
 
@@ -1084,12 +1423,28 @@ function toggleClipper() {
     }
     render();
   });
+  translate();
   scan(!startingRange);
   if (startingRange && !addRange(startingRange)) scan(true);
 })();
 
 }
-document.getElementById('try').addEventListener('click', toggleClipper);
+// Keep the sample article and any highlighted passage intact when switching.
+function localizeControls() {
+  const template = document.getElementById(ReadingLanguage.current);
+  const nav = template.content.querySelector('nav').cloneNode(true);
+  nav.lang = ReadingLanguage.current;
+  document.querySelector('nav').replaceWith(nav);
+  nav.querySelector('#try').addEventListener('click', toggleClipper);
+  const load = document.getElementById('load');
+  load.lang = ReadingLanguage.current;
+  load.textContent = load.disabled
+    ? (load.lang === 'en' ? 'All comments loaded' : '已加载全部评论')
+    : template.content.querySelector('#load').textContent;
+}
+localizeControls();
+window.addEventListener('reading-clipper-language', localizeControls);
+document.getElementById('load').addEventListener('click', localizeControls);
 toggleClipper();
 </script>
 </body>

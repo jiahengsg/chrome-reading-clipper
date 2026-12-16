@@ -1,31 +1,60 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en" data-demo>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>摘读 · 粘贴检查</title>
+<title>Reading Clipper · Paste check</title>
 <style>
   body{max-width:850px;margin:8vh auto;padding:0 2em;font:16px/1.65 system-ui;color:#193d36}
   textarea,pre{box-sizing:border-box;background:#f5f8f7;padding:16px;width:100%;border:1px solid #b5cecb;
     border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
   img{display:block;max-width:100%;max-height:680px}
   output{font-weight:600;display:block;margin:14px 0}
+  button{float:right;background:#eff8f4;color:inherit;border:1px solid #b5cecb;border-radius:20px;padding:8px 14px;cursor:pointer}
   pre:empty,img:not([src]){display:none}
 </style>
-<h1>粘贴检查</h1>
-<p>把摘读复制的内容粘贴到下方，看看剪贴板里有哪些文字和图片。这个页面不会发送或保存内容，刷新即可清空。</p>
-<textarea placeholder="点这里，再按 ⌘V 或 Ctrl+V"></textarea>
-<output aria-live="polite"></output><img alt="剪贴板中的 PNG"><pre></pre>
+<button type="button"></button>
+<h1></h1>
+<p></p>
+<textarea></textarea>
+<output aria-live="polite"></output><img alt=""><pre></pre>
+<script src="../extension/language.js"></script>
 <script>
+const button = document.querySelector('button');
+const img = document.querySelector('img');
+let receipt;
+function render() {
+  const zh = ReadingLanguage.current === 'zh-CN';
+  document.documentElement.lang = ReadingLanguage.current;
+  document.title = zh ? '摘读 · 粘贴检查' : 'Reading Clipper · Paste check';
+  button.textContent = zh ? '切换为英文' : 'Switch to Simplified Chinese';
+  document.querySelector('h1').textContent = zh ? '粘贴检查' : 'Paste check';
+  document.querySelector('p').textContent = zh
+    ? '把摘读复制的内容粘贴到下方，看看剪贴板里有哪些文字和图片。这个页面不会发送或保存内容，刷新即可清空。'
+    : 'Paste your clip below to check the text and images. Nothing is sent or saved. Refresh to clear the page.';
+  document.querySelector('textarea').placeholder = zh ? '点这里，再按 ⌘V 或 Ctrl+V' : 'Click here and press ⌘V or Ctrl+V';
+  img.alt = zh ? '剪贴板中的 PNG' : 'PNG from the clipboard';
+  if (!receipt) return;
+  const {size, n, png} = receipt;
+  document.querySelector('output').textContent = zh
+    ? size + ' 个字符 · ' + n + ' 张 HTML 内嵌图 · ' + (png ? '1 张 PNG' : '没有 PNG')
+    : size + (size === 1 ? ' character' : ' characters') + ' · ' + n +
+      (n === 1 ? ' HTML image' : ' HTML images') + ' · ' + (png ? '1 PNG' : 'No PNG');
+}
+button.onclick = () => {
+  ReadingLanguage.set(ReadingLanguage.current === 'en' ? 'zh-CN' : 'en');
+  render();
+};
 document.addEventListener('paste', e => {
   e.preventDefault();
   const d=e.clipboardData, file=d.files[0], text=d.getData('text/plain'), html=d.getData('text/html');
   const n=(html.match(/<img\b/gi)||[]).length;
-  const img=document.querySelector('img');
   const png=file?.type==='image/png';
-  document.querySelector('output').textContent=text.length+' 个字符 · '+n+' 张 HTML 内嵌图 · '+(png?'1 张 PNG':'没有 PNG');
+  receipt = {size: text.length, n, png};
   document.querySelector('pre').textContent=text;
   if (img.src) URL.revokeObjectURL(img.src);
   if (png) img.src=URL.createObjectURL(file);
   else img.removeAttribute('src');
+  render();
 });
+render();
 </script></html>

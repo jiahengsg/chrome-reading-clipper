@@ -1,4 +1,4 @@
-(() => {
+(async () => {
   'use strict';
   if (globalThis.dismissReadingClipper) {
     globalThis.dismissReadingClipper();
@@ -8,6 +8,9 @@
   const {collect, fromRange} = globalThis.ReadingExtract;
   const {copy, plain} = globalThis.ReadingCopy;
   const startingRange = selectedRange();
+  const language = globalThis.ReadingLanguage;
+  if (language.ready) await language.ready;
+  const t = (en, zh) => language.current === 'zh-CN' ? zh : en;
   const host = document.createElement('div');
   host.setAttribute('data-reading-clipper', '');
   const root = host.attachShadow({mode: 'open'});
@@ -32,14 +35,14 @@
     :host([data-left]) {left:16px!important;right:auto!important}
     * {box-sizing:border-box}
     [hidden] {display:none!important}
-    section {display:flex;flex-direction:column;width:min(340px, 100vw - 32px);max-height:calc(100dvh - 32px);
+    section {display:flex;flex-direction:column;width:min(352px, 100vw - 32px);max-height:calc(100dvh - 32px);
       overflow:auto;border:1px solid #d5ded8;border-radius:17px;background:#fff;
       box-shadow:0 10px 48px #0c342927,0 2px 6px #0e352314;color:#193d36;
       font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
       color-scheme:light;letter-spacing:0;text-align:left;overscroll-behavior:contain}
     header, .row, .sub, .line, .meta, .main {display:flex;align-items:center}
     header {padding:13px 13px 10px 17px;gap:5px}
-    strong {font-size:17px;letter-spacing:1px;margin-left:4px;font-weight:700}
+    strong {font-size:17px;letter-spacing:-.02em;margin-left:4px;white-space:nowrap;font-weight:700}
     svg {width:17px;height:17px;display:block;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;
       stroke-linecap:round;stroke-linejoin:round}
     header>svg {width:25px;height:25px;background:#116654;padding:4px;border-radius:7px;color:#fff}
@@ -50,15 +53,17 @@
     button:focus-visible {outline:2px solid #1e9376;outline-offset:-2px}
     button.icon {height:28px;width:28px;padding:0;color:#516760;flex:none}
     .spacer {flex:1}
-    .row {margin:3px 16px 0;gap:6px;font-size:13px}
-    .row button {background:#f0f5f2;flex:1;padding:7px 4px}
+    .row {margin:3px 16px 0;gap:5px;font-size:13px;flex-wrap:wrap}
+    .row button {background:#f0f5f2;flex:1 0 auto;padding:7px 5px}
+    .row .clear {background:none;color:#526961}
+    section:lang(en) .row svg {display:none}
     .row button:not(:disabled):hover, .sub button:not(:disabled):hover {background:#deefe7}
     p {margin:0}
-    .help {padding:10px 17px 14px;color:#536b64;font-size:12px}
-    .meta {margin:0 16px;border-top:1px solid #e2ebe6;padding:11px 0 9px;gap:4px}
+    .help {padding:10px 17px 12px;color:#536b64;font-size:13px;text-wrap:pretty}
+    .meta {margin:0 16px;border-top:1px solid #e2ebe6;padding:10px 0;gap:4px;flex-wrap:wrap}
     .meta b {font-variant-numeric:tabular-nums;color:#126854;font-size:14px}
     .meta span {font-size:12px;color:#5c716a}
-    .meta button {color:#136c56;font-size:13px;margin-left:auto;padding:4px 5px}
+    .meta button {color:#105945;background:#edf5f1;font-size:13px;font-weight:600;margin-left:auto;padding:5px 8px}
     .list {margin:0 15px 12px;min-height:min(100px,22vh);max-height:42vh;overflow:auto;
       overscroll-behavior:contain;border:1px solid #dce6e1;border-radius:9px;background:#f8faf9}
     .line {gap:5px;padding:9px 6px 9px 11px;align-items:flex-start}
@@ -70,11 +75,22 @@
     .main {margin:0 16px;gap:6px}
     .primary {background:#116654;color:#fff;height:41px;flex:1;font-weight:600}
     button.primary:not(:disabled):hover {background:#095443;color:#fff}
-    .sub {margin:6px 16px 0;gap:6px;font-size:13px}
-    .sub button {flex:1;border:1px solid #dbe4e0}
+    .sub {margin:6px 16px 0;gap:6px;font-size:13px;flex-wrap:wrap}
+    .sub button {flex:1 0 auto;border:1px solid #dbe4e0}
     output {margin:10px 17px 15px;font-size:12px;color:#587068;display:block;min-height:18px}
     output[data-notice] {color:#0b604e;font-weight:500}
-    .compact {width:auto;border-radius:14px}
+    .compact {width:fit-content;max-width:calc(100vw - 32px);border-radius:14px}
+    .compact strong {display:none}
+    @media (max-width:385px) {
+      header {gap:2px;padding:10px}
+      strong {font-size:15px}
+      .row {display:grid;grid-template-columns:1fr 1fr}
+      .meta {margin-inline:10px}
+    }
+    @media (max-width:340px) {
+      header>svg {display:none}
+      header {flex-wrap:wrap}
+    }
     .compact header {padding:8px 10px 8px 12px}
     .compact > :not(header),.compact .move {display:none}
   `);
@@ -89,6 +105,7 @@
     return el;
   }
   const paths = {
+    globe: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3c-5 4-5 14 0 18 5-4 5-14 0-18Z',
     book: 'M4 5q4-2 8 1 4-3 8-1v14q-4-2-8 1-4-3-8-1ZM12 6v14',
     move: 'M3 12h18M7 8l-4 4 4 4m10-8 4 4-4 4',
     close: 'M6 6l12 12M18 6 6 18', shrink: 'M5 12h14', expand:'M5 12h14M12 5v14',
@@ -106,48 +123,71 @@
     parent.append(svg);
     return path;
   }
-  function button(parent, label, handler, symbol, cls) {
+  const labels = {
+    language: ['Switch to Simplified Chinese', '切换为英文'],
+    move: ['Move to the other side', '换到另一侧'],
+    collapse: ['Collapse panel', '收起面板'],
+    expand: ['Expand panel', '展开面板'],
+    close: ['Close Reading Clipper (Esc)', '退出摘读 (Esc)'],
+    select: ['Select article', '选正文'],
+    headings: ['Add headings', '补标题'],
+    scan: ['Rescan', '重新识别'],
+    clear: ['Clear', '清空'],
+    preview: ['Preview', '预览'],
+    hide: ['Hide', '收起'],
+    mixed: ['Copy text & images', '复制图文'],
+    copy: ['Copy text', '复制文字'],
+    links: ['Text & image links', '文字和图片链接'],
+    images: ['Images only', '只复制图片'],
+    remove: ['Remove this item', '移除此段']
+  };
+
+  function label(btn, key) {
+    const value = t(...labels[key]);
+    btn.setAttribute('aria-label', value);
+    btn.title = value;
+    const span = btn.querySelector('span');
+    if (span) span.textContent = value;
+  }
+  function button(parent, key, handler, symbol, cls) {
     const btn = make(parent,'button',cls);
     btn.type = 'button';
-    btn.title = label;
-    btn.setAttribute('aria-label',label);
+    btn.dataset.action = key;
     if (symbol) icon(btn,symbol);
-    if (!cls?.includes('icon')) make(btn,'span','',label);
+    if (!cls?.includes('icon')) make(btn,'span');
+    label(btn, key);
     btn.addEventListener('click',handler);
     return btn;
   }
   const panel = make(root,'section');
-  panel.lang = 'zh-CN';
-  panel.setAttribute('aria-label','摘读');
+  panel.dir = 'ltr';
   const head = make(panel,'header');
   icon(head,'book');
-  make(head,'strong','','摘读');
+  const brand = make(head,'strong');
   const mini = make(head,'span');
   make(head,'div','spacer');
-  button(head,'换到另一侧',()=>host.toggleAttribute('data-left'),'move','icon move');
-  const fold = button(head,'收起面板',()=>{
+  const switcher = button(head,'language',switchLanguage,'globe','icon');
+  button(head,'move',()=>host.toggleAttribute('data-left'),'move','icon move');
+  const fold = button(head,'collapse',()=>{
     const small = panel.classList.toggle('compact');
-    fold.title = small ? '展开面板' : '收起面板';
-    fold.setAttribute('aria-label',fold.title);
-    fold.querySelector('path').setAttribute('d', paths[small ? 'expand' : 'shrink']);
+    label(fold, small ? 'expand' : 'collapse');
+    fold.querySelector('path').setAttribute('d',paths[small ? 'expand' : 'shrink']);
     mini.hidden = !small;
   },'shrink','icon');
   mini.hidden = true;
-  button(head,'退出摘读 (Esc)',close,'close','icon');
+  button(head,'close',close,'close','icon');
   const row = make(panel,'div','row');
-  button(row,'选正文',()=>scan(true),'select');
-  const addTitles = button(row,'补标题',addHeadings);
-  addTitles.title = '补标题 · 加入所选正文的上级标题';
-  button(row,'重新识别',()=>scan(false),'scan').title = '重新识别新加载的内容，保留已选段落';
-  button(row,'清空',()=>{ picked.clear(); render(); });
-  make(panel,'p','help','点击选整段，拖选摘几句。点「补标题」带上章节。');
+  button(row,'select',()=>scan(true),'select');
+  const addTitles = button(row,'headings',addHeadings);
+  const rescan = button(row,'scan',()=>scan(false),'scan');
+  const clear = button(row,'clear',()=>{ picked.clear(); render(); },null,'clear');
+  const hint = make(panel,'p','help');
   const meta = make(panel,'div','meta');
   const count = make(meta,'b');
   const stats = make(meta,'span');
-  const preview = button(meta,'预览',()=>{
+  const preview = button(meta,'preview',()=>{
     list.hidden = !list.hidden;
     preview.setAttribute('aria-expanded',String(!list.hidden));
-    preview.querySelector('span').textContent = list.hidden ? '预览' : '收起';
     preview.querySelector('path').setAttribute('d',paths[list.hidden ? 'down' : 'up']);
     render();
   },'down');
@@ -155,12 +195,33 @@
   const list = make(panel,'div','list');
   list.hidden = true;
   const main = make(panel,'div','main');
-  const mixed = button(main,'复制图文',()=>write('mixed'),'copy','primary');
+  const mixed = button(main,'mixed',()=>write('mixed'),'copy','primary');
   const sub = make(panel,'div','sub');
-  const text = button(sub,'文字和图片链接',()=>write('text'));
-  const images = button(sub,'只复制图片',()=>write('images'));
+  const text = button(sub,'links',()=>write('text'));
+  const images = button(sub,'images',()=>write('images'));
   const status = make(panel,'output');
   status.setAttribute('aria-live','polite');
+
+  function translate() {
+    panel.lang = language.current;
+    brand.textContent = t('Reading Clipper','摘读');
+    panel.setAttribute('aria-label',brand.textContent);
+    panel.querySelectorAll('button').forEach(btn => label(btn, btn.dataset.action));
+    if (panel.classList.contains('compact')) label(fold,'expand');
+    addTitles.title = t('Add the section headings for your selection', '补标题 · 加入所选正文的上级标题');
+    rescan.title = t('Find new content and keep your selection', '重新识别新加载的内容，保留已选段落');
+    hint.textContent = t('Click a block or drag across a sentence. Add headings to keep the section titles.',
+      '点击选整段，拖选摘几句。点「补标题」带上章节。');
+  }
+
+  async function switchLanguage() {
+    const save = language.set(t('zh-CN', 'en'));
+    translate();
+    // Only generated labels change. The page and the selection stay intact.
+    scan(false, true);
+    try { await save; }
+    catch { message(t('Could not save the language for next time.', '未能保存这次语言选择。')); }
+  }
 
   const picked = new Set();
   let blocks = new Map();
@@ -174,7 +235,7 @@
     return r.cloneRange();
   }
 
-  function scan(reset) {
+  function scan(reset, languageChanged = false) {
     const all = collect();
     blocks = new Map(all.map(b=>[b.el,b]));
     const previous = [...picked];
@@ -185,10 +246,14 @@
     } else {
       for (const old of previous) {
         const current = old.range ? old : blocks.get(old.el);
-        if (current) picked.add(current);
+        if (languageChanged && old.range && old.images.length) {
+          const images = [];
+          const markdown = fromRange(old.range, images);
+          picked.add({range: old.range, markdown, images});
+        } else if (current) picked.add(current);
       }
     }
-    render(reset ? '' : '已重新识别页面，点击新段落即可加入。');
+    render(reset || languageChanged ? '' : t('Rescanned. Click new content to add it.', '已重新识别页面，点击新段落即可加入。'));
   }
 
   // Walk the main article once, keeping just the current section's ancestors.
@@ -210,7 +275,8 @@
       if (level) trail.push({block, level, included});
     }
     const added = picked.size - before;
-    render(added ? '已补上 ' + added + ' 个标题，可在预览中移除。' : '没有需要补充的正文标题。');
+    render(added ? t('Added ' + added + (added === 1 ? ' heading.' : ' headings.') + ' Remove any in Preview.',
+      '已补上 ' + added + ' 个标题，可在预览中移除。') : t('No additional headings found.', '没有需要补充的正文标题。'));
   }
 
   function ordered() {
@@ -221,7 +287,7 @@
     });
   }
   function message(value) {
-    status.textContent = value || '内容在本机处理，由你粘贴到对话框。';
+    status.textContent = value || t('Processed locally. You choose where to paste.', '内容在本机处理，由你粘贴到对话框。');
     status.toggleAttribute('data-notice',!!value);
   }
   function render(note) {
@@ -233,21 +299,26 @@
       selected.forEach(b=>{ if (b.range) highlight.add(b.range); });
       CSS.highlights.set('reading-clipper-selection',highlight);
     }
-    count.textContent = mini.textContent = selected.length + ' 段';
-    stats.textContent = '· ' + plain(selected).length.toLocaleString() + ' 字符 · ' + n + ' 图';
-    mixed.querySelector('span').textContent = n ? '复制图文' : '复制文字';
-    mixed.setAttribute('aria-label',mixed.title = mixed.querySelector('span').textContent);
+    const number = n => n.toLocaleString(language.current);
+    const size = plain(selected).length;
+    count.textContent = mini.textContent = number(selected.length) + t(selected.length === 1 ? ' item' : ' items',' 段');
+    stats.textContent = '· ' + number(size) + t(size === 1 ? ' char' : ' chars', ' 字符') +
+      ' · ' + number(n) + t(n === 1 ? ' image' : ' images', ' 图');
+    label(mixed, n ? 'mixed' : 'copy');
+    label(preview, list.hidden ? 'preview' : 'hide');
+    switcher.disabled = busy;
+    clear.disabled = !selected.length;
     addTitles.disabled = text.disabled = mixed.disabled = busy || !selected.length;
     images.disabled = busy || !n;
     sub.hidden = !n;
     preview.disabled = !selected.length && list.hidden;
     list.replaceChildren();
     if (!list.hidden) {
-      if (!selected.length) make(list,'p','help','点击网页上的一段文字，或用鼠标划选。');
+      if (!selected.length) make(list,'p','help',t('Click a block or highlight text on the page.', '点击网页上的一段文字，或用鼠标划选。'));
       for (const block of selected) {
         const item = make(list,'div','line');
-        make(item,'pre','',block.markdown);
-        button(item,'移除此段',()=>{picked.delete(block); render();},'close','icon');
+        make(item,'pre','',block.markdown).dir = 'auto';
+        button(item,'remove',()=>{picked.delete(block); render();},'close','icon');
       }
     }
     message(note);
@@ -257,10 +328,10 @@
     if (busy || !picked.size) return;
     busy = true;
     const selection = ordered();
-    render(mode === 'text' ? '正在复制…' : '正在准备内容，请保持当前标签页打开。');
+    render(mode === 'text' ? t('Copying…','正在复制…') : t('Copying… Keep this tab open.', '正在准备内容，请保持当前标签页打开。'));
     let note;
     try { note = await copy(selection,mode); }
-    catch { note = '复制失败，请保持本页在前台重试，或单独复制文字。'; }
+    catch { note = t('Copy failed. Keep this tab active and retry, or copy text separately.', '复制失败，请保持本页在前台重试，或单独复制文字。'); }
     busy = false;
     if (!signal.aborted) render(note);
   }
@@ -279,7 +350,7 @@
     }
     picked.add({range, markdown, images});
     getSelection().removeAllRanges();
-    render('已摘取划选文字。可在预览中移除。');
+    render(t('Selection added. You can remove it in Preview.', '已摘取划选文字。可在预览中移除。'));
     return true;
   }
 
@@ -333,6 +404,7 @@
     }
     render();
   });
+  translate();
   scan(!startingRange);
   if (startingRange && !addRange(startingRange)) scan(true);
 })();

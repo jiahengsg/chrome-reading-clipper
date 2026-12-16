@@ -57,6 +57,7 @@ nav {
 nav a, .tools button { min-height: 36px }
 .tools { gap: 19px }
 .tools > *, footer a { gap: 5px }
+.language { white-space: nowrap }
 .tools a svg, footer a svg { width: 14px }
 .tools button { gap: 7px; position: relative; padding-left: 19px; font-size: 14px }
 .tools button::before { content: ""; width: 1px; height: 16px; position: absolute; left: 0; background: var(--line) }
@@ -122,7 +123,8 @@ h3 { font-size: clamp(26px, 2.5vw, 33px); line-height: 1.08; letter-spacing: -.0
 .snippet b { font-weight: 600; color: #a64725 }
 aside { border-left: 1px solid var(--line); padding: 25px 23px 12px; display: flex; flex-direction: column; min-width: 0; background: #fcfdfa }
 .panel-title, .summary { display: flex; align-items: center; gap: 9px }
-.panel-title { letter-spacing: -.02em; font-size: 17px }
+.panel-title { letter-spacing: -.02em; font-size: 17px; flex-wrap: wrap }
+.panel-title .language { margin-left: auto; font-size: 13px }
 .summary { flex-wrap: wrap; gap: 0 12px; margin: 16px 0 6px; font-size: 14px; color: var(--quiet) }
 #count { margin-right: auto }
 #preview { list-style: none; padding: 0; margin-bottom: 14px; max-height: 270px; overflow-y: auto; scrollbar-width: thin; scroll-padding: 5px }
@@ -146,6 +148,7 @@ aside { border-left: 1px solid var(--line); padding: 25px 23px 12px; display: fl
 .steps strong, summary { font-size: 18px; font-weight: 580; letter-spacing: -.015em }
 .address { background: #eef1eb; color: var(--teal); padding: 6px 10px; font-size: 14px; display: inline-flex; align-items: center; gap: 12px; border-radius: 7px; margin-top: 10px }
 .address:hover { background: #e1ebe2 }
+.address code { overflow-wrap: anywhere }
 #address-note { font-size: 13px; color: var(--teal); margin-left: 8px }
 details { border-bottom: 1px solid var(--line) }
 summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; line-height: 1.4; cursor: pointer }
@@ -156,6 +159,12 @@ details:first-child summary { padding-top: 6px }
 details p { padding-bottom: 26px; margin-top: 0 }
 footer { border-top: 1px solid var(--line); margin-top: 100px; padding: 28px 0 40px; gap: 26px; font-size: 14px; color: var(--quiet) }
 footer .brand { margin-right: auto; font-size: 15px }
+@media (min-width: 761px) and (max-width: 1100px), (max-width: 380px) {
+  .panel-title { font-size: 15px; gap: 5px }
+  .panel-title img { width: 21px }
+  .summary { column-gap: 8px }
+  .summary, .summary .quiet { font-size: 13px }
+}
 @media (max-width: 980px) {
   .hero { padding: 70px 0 }
   .intro p { max-width: 95% }
@@ -181,7 +190,7 @@ footer .brand { margin-right: auto; font-size: 15px }
   h1:lang(zh-CN) { font-size: min(14.8vw, 66px) }
   .intro p { max-width: 420px; font-size: 17px; margin: 12px auto 24px; text-wrap: balance }
   .intro p:lang(zh-CN) { max-width: 390px }
-  .actions { gap: 10px; justify-content: center }
+  .actions { gap: 10px; justify-content: center; flex-wrap: wrap }
   .btn { font-size: 15px; min-height: 46px; padding: 0 19px; gap: 7px }
   small { font-size: 13px; margin-top: 16px }
   .section-head { margin-bottom: 19px; position: relative }
@@ -193,6 +202,7 @@ footer .brand { margin-right: auto; font-size: 15px }
   .bar { line-height: 34px }
   .dots { top: 13px; left: 13px; height: 8px; width: 8px; box-shadow: 13px 0 #e9b561, 26px 0 #77a38b }
   article { padding: 27px 23px 25px; font-size: 16px }
+  :lang(zh-CN):is(.section-head p, article p .pick, #preview span, .info p, summary, #result) { text-wrap: balance }
   aside { border-left: 0; border-top: 1px solid var(--line); padding: 20px 22px 10px }
   #preview { order: 1; max-height: 210px; margin: 0 }
   .panel-actions { margin: 5px 0 10px }
@@ -202,15 +212,22 @@ footer .brand { margin-right: auto; font-size: 15px }
   .steps, .questions { margin-top: 32px }
   #install > div p { max-width: none; margin-bottom: 21px }
   .steps li { padding-left: 42px }
+  .address { max-width: 100% }
   .steps strong, summary { font-size: 17px }
   footer { margin-top: 60px; font-size: 13px; gap: 12px; flex-wrap: wrap }
 }
-@media (max-width: 370px) {
-  .tools svg, footer .brand img { display: none }
+@media (max-width: 400px) {
+  nav { padding-inline: 10px }
+  .tools a svg, footer .brand img { display: none }
   .tools { gap: 6px }
   .tools button { padding-left: 7px }
-  .btn { padding: 0 13px; font-size: 14px }
   .brand, footer .brand { font-size: 14px }
+}
+@media (max-width: 370px) {
+  .brand { gap: 5px }
+  .brand img { width: 22px }
+  .tools, .tools button { font-size: 13px }
+  .btn { padding: 0 13px; font-size: 14px }
 }
 @media (prefers-reduced-motion: no-preference) {
   :root { scroll-behavior: smooth }

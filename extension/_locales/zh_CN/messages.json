@@ -1,0 +1,5 @@
+{
+  "name": {"message": "摘读"},
+  "description": {"message": "从网页挑选段落、代码和配图，按原文顺序预览并复制到 AI 对话框或笔记里。"},
+  "actionTitle": {"message": "摘读 · 选择当前网页内容"}
+}
