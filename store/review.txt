@@ -1,0 +1,9 @@
+Open https://reading-clipper.pages.dev/sample/ in Chrome. The article has no built-in clipper. No login or payment is needed.
+
+Click the Reading Clipper icon in Chrome's toolbar or Extensions menu. On first use, read the notice and click “Agree and start” to allow page reading. Declining closes the panel.
+
+Shift-click a paragraph, release Shift, then click the image and code block. Click “Add headings” and “Preview” to check the Markdown in page order. Use the globe to switch languages and back. Check that the selection stays intact.
+
+Click “Copy text & images” and wait for confirmation. Paste into a rich text editor. Results depend on the editor.
+
+Back on the article, click “Clear” and hover over a paragraph. Press Up Arrow to expand the outline and Down Arrow to shrink it. Click once to copy. The panel closes on success.

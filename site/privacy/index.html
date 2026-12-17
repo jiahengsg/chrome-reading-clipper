@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" class="privacy">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy Policy · Reading Clipper</title>
+  <meta name="description" content="How Reading Clipper handles page content, image requests, clipboard data and local preferences.">
+  <meta name="theme-color" content="#fbfaf6">
+  <link rel="canonical" href="https://reading-clipper.pages.dev/privacy/">
+  <link rel="icon" href="../assets/icon.png">
+  <style>
+    @font-face {
+      font-family: Newsreader;
+      src: url("../assets/newsreader.woff2") format("woff2");
+      font-weight: 500;
+      font-display: swap;
+    }
+    .privacy {
+      --paper: #fbfaf6;
+      --ink: #182c27;
+      --quiet: #51635d;
+      --teal: #135c4c;
+      --line: #d9dfd7;
+      color: var(--ink);
+      background: var(--paper);
+      font: 100%/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      scroll-padding-top: 5rem;
+    }
+    .privacy body { width: min(42rem, 90%); margin: 0 auto }
+    .privacy a { color: var(--teal); text-underline-offset: .2em }
+    .privacy a:hover { text-decoration-thickness: 2px }
+    .privacy a:focus-visible { outline: 3px solid #af550f; outline-offset: 4px }
+    .privacy nav, .privacy nav a { display: flex; align-items: center; gap: .55rem }
+    .privacy nav {
+      position: sticky;
+      top: 0;
+      gap: 1rem;
+      padding: .6rem 0;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      font-size: .9rem;
+    }
+    .privacy nav a { min-height: 44px; white-space: nowrap }
+    .privacy .brand {
+      margin-right: auto;
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 650;
+      letter-spacing: -.035em;
+      text-decoration: none;
+    }
+    .privacy article { padding: clamp(2rem, 6vw, 4rem) 0; overflow-wrap: anywhere }
+    .privacy article + article { border-top: 1px solid var(--line) }
+    .privacy article:lang(zh-CN) { line-height: 1.9 }
+    .privacy h1 {
+      margin: 0;
+      font: 500 clamp(2.7rem, 8vw, 4rem)/1.15 Newsreader, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+      letter-spacing: -.035em;
+    }
+    .privacy h1:lang(zh-CN) { font-size: clamp(2.25rem, 7vw, 3rem); letter-spacing: .02em }
+    .privacy h2 { margin: 2rem 0 .5rem; font-size: 1.2rem; line-height: 1.4 }
+    .privacy p { margin: .65rem 0 0 }
+    .privacy .date { font-size: .9rem; color: var(--quiet) }
+    .privacy .intro { margin-top: 1.4rem; color: var(--teal); font-size: 1.15rem }
+    @media (max-width: 23rem) {
+      .privacy .brand span { display: none }
+    }
+    @media print {
+      .privacy nav { display: none }
+      .privacy h2 { break-after: avoid }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Home and language">
+    <a class="brand" href="../" aria-label="Reading Clipper home">
+      <img src="../assets/icon.png" width="30" height="30" alt="">
+      <span>Reading Clipper</span>
+    </a>
+    <a href="#en" lang="en">English</a>
+    <a href="#zh-CN" lang="zh-CN">简体中文</a>
+  </nav>
+  <main>
+    <article id="en" lang="en" aria-labelledby="title-en">
+      <h1 id="title-en">Privacy policy</h1>
+      <p class="date">Effective <time datetime="2026-12-17">December 17, 2026</time> (UTC)</p>
+      <p class="intro">Reading Clipper prepares clips in your browser. You choose where to paste them. It never sends them to an AI service automatically.</p>
+      <p>The developer does not collect your page content, URLs or clips. The developer does not track your activity, sell your data or use it to train AI models.</p>
+
+      <h2>When the extension reads a page</h2>
+      <p>Open the extension with the toolbar icon or shortcut. On first use, it waits for you to select <strong>Agree and start</strong> before reading the page. If you decline, the panel closes without reading it.</p>
+      <p>Once you agree, the extension reads only the tab where you open it. It examines text, headings, code, links, images and any text you’ve selected. It uses the page URL to identify the site and resolve relative links and image addresses. While the panel is open, pointer movements, clicks and drags tell it what to highlight and select.</p>
+
+      <h2>What gets copied</h2>
+      <p>Click a highlighted block to copy it immediately. To review several items first, Shift-click or choose <strong>Select multiple</strong>, then preview and copy. The extension writes to the system clipboard without reading its previous contents.</p>
+      <p>Clips can include Markdown text, links, embedded images and a PNG. Even text can contain private image URLs or access tokens. Check for sensitive details before pasting. The receiving app handles what you paste under its own policy.</p>
+
+      <h2>When an image needs another request</h2>
+      <p>The extension first tries to copy the image already loaded on the page. If that fails, it may fetch the image directly from its original HTTPS URL. This request uses anonymous mode and sends no referrer.</p>
+      <p>The image server can still see your IP address, the requested path and query parameters, and possibly the page’s origin. Chrome may include cookies for same-origin requests. The extension does not send the article or your selection to the image server.</p>
+
+      <h2>What stays on your device</h2>
+      <p>Selections and previews stay in memory. Use <strong>Clear</strong> to remove your picks. Pressing Esc or leaving the page ends the session. The extension keeps no clip history.</p>
+      <p>Closing the panel leaves the clipboard intact. If your system saves or syncs clipboard history, use its settings to clear that history.</p>
+      <p>The panel uses your browser language to choose between English and Simplified Chinese. The extension saves only your language choice and consent status in <code>chrome.storage.local</code> on this device. Uninstalling the extension removes both.</p>
+
+      <h2>The website</h2>
+      <p><a href="../#demo">Try a clip</a> works only on our sample article. The homepage saves its language choice separately in <code>localStorage</code>. Clear this site’s data to reset it. Our host, Cloudflare Pages, may process your IP address, requested path and browser information to serve the site.</p>
+
+      <h2>Limited Use and contact</h2>
+      <p>Reading Clipper will comply with the Chrome Web Store User Data Policy, including the <a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">Limited Use requirements</a>. This commitment covers the use and transfer of information received from Google APIs.</p>
+      <p>For privacy questions, contact the developer through <a href="https://github.com/jiahengsg/chrome-reading-clipper/issues">GitHub Issues</a>. Posts are public. Please leave out private text, screenshots and sensitive links.</p>
+    </article>
+
+    <article id="zh-CN" lang="zh-CN" aria-labelledby="title-zh">
+      <h1 id="title-zh">摘读隐私政策</h1>
+      <p class="date">自 <time datetime="2026-12-17">2026 年 12 月 17 日</time>（UTC）起生效</p>
+      <p class="intro">摘读在浏览器里处理图文。复制后，粘贴到哪里由你决定。摘读不会自动把内容发给 AI 服务。</p>
+      <p>开发者不会收集你的网页内容、网址或摘录，不会跟踪你的使用行为，也不会出售你的数据或用来训练 AI 模型。</p>
+
+      <h2>什么时候会读取网页</h2>
+      <p>点击工具栏图标或按快捷键可以打开摘读。首次使用时，只有点了「<strong>同意并开始</strong>」，摘读才会读取网页。如果不同意，面板会退出，不读取网页。</p>
+      <p>同意后，摘读只读取你主动打开面板的那个标签页，处理其中的文字、标题、代码、链接、图片和已划选的文字。摘读用网页地址识别网站、补全链接和图片地址。面板打开期间，摘读会根据鼠标移动、点击和拖选来标出范围、调整选区。</p>
+
+      <h2>哪些内容会复制到剪贴板</h2>
+      <p>单击框内的内容就会立即复制。想先核对几处内容，可以按住 Shift 点击第一处，或点「<strong>多选</strong>」，选好后先预览再复制。摘读只往系统剪贴板写入内容，不读取里面原有的内容。</p>
+      <p>复制的内容可能包括 Markdown 文字、链接、内嵌图片和 PNG 图片。即使只复制文字，里面也可能带有私密图片地址或访问令牌。粘贴前请检查有无敏感信息。粘贴后，接收内容的应用会按自己的隐私政策处理这些内容。</p>
+
+      <h2>什么时候会重新请求图片</h2>
+      <p>复制图片时，摘读会先尝试使用网页已加载的图片。只有确实需要时，才会直接从原来的 HTTPS 图片地址重新获取。请求使用匿名模式，不附带来源页网址（Referer）。</p>
+      <p>图片服务器仍能看到你的 IP 地址、图片路径和查询参数，也可能看到网页的来源域名。如果图片和网页同源，Chrome 还可能附带 Cookie。摘读不会把文章或选区发给图片服务器。</p>
+
+      <h2>本机保留了什么，如何清除</h2>
+      <p>选区和预览只临时保存在内存里。点「<strong>清空</strong>」可移除已选内容。按 Esc 退出面板或离开网页都会结束这次摘录。摘读不保存摘录历史。</p>
+      <p>退出面板不会清空系统剪贴板。如果系统保留或同步了剪贴板历史，请到系统设置中清除。</p>
+      <p>摘读根据浏览器语言，默认显示简体中文或英文。扩展只在本机的 <code>chrome.storage.local</code> 中保存你选择的界面语言和首次使用时的同意状态。卸载扩展即可清除这两项记录。</p>
+
+      <h2>官网试读与托管</h2>
+      <p><a href="../#demo">官网试读</a>只处理本站样文。首页用浏览器的 <code>localStorage</code> 单独记住官网语言，清除本站数据即可重置。为了提供网页和相关资源，托管服务商 Cloudflare Pages 可能会处理你的 IP 地址、请求路径和浏览器信息。</p>
+
+      <h2>有限使用承诺与联系方式</h2>
+      <p>摘读承诺遵守 Chrome 网上应用店用户数据政策（Chrome Web Store User Data Policy），包括其中的<a href="https://developer.chrome.com/docs/webstore/program-policies/limited-use">有限使用（Limited Use）要求</a>。使用或传输从 Google API 收到的信息时，摘读也会遵守这些要求。</p>
+      <p>如有隐私问题，请通过 <a href="https://github.com/jiahengsg/chrome-reading-clipper/issues">GitHub Issues</a> 联系开发者。留言会公开显示，请勿贴出私密文字、截图或敏感链接。</p>
+    </article>
+  </main>
+</body>
+</html>

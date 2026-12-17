@@ -112,6 +112,8 @@
     labels.filter(label => !sample.contains(label)).forEach(localize);
     // Replacing text nodes would destroy a highlighted sentence.
     if (!hasPicks && sample.lang !== ReadingLanguage.current) localizeSample();
+    $('#privacy').href = t('privacy/', 'privacy/#zh-CN');
+    $('#test-article').href = t('sample/', 'sample/zh/');
     $('#language span').lang = t('zh-CN', 'en');
     labelButton($('#language'), t('简体中文 · Switch to Simplified Chinese', 'English · 切换为英文'));
     labelButton(watch, t('Play 19-second demo', '播放 19 秒演示') + ' · ' + $('#film-title').textContent);

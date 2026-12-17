@@ -1,0 +1,14 @@
+Copy a passage, a code example and a diagram from a web page into your notes or an AI chat. Reading Clipper puts them in page order, even if you pick the diagram first. It's free and needs no account.
+
+Click the extension icon and hover over a paragraph. Press Up Arrow to expand the outline one level at a time or Down Arrow to shrink it. Depending on the page layout, you can expand from a paragraph to a section or the entire article. Click once to copy the outlined content. The panel closes on success.
+
+For just one sentence, drag across it. To collect several items, Shift-click the first, release Shift, then click the rest. Use “Add headings” to include the section titles above a passage. Open “Preview” to check the Markdown, including heading levels, links and code indentation.
+
+“Copy text & images” offers Markdown text, HTML with embedded images and a single PNG that stacks multiple images in page order. Some sites block image access. Your app decides what to paste. If you get only text, try “Images only” and paste again.
+
+On first use, click “Agree and start” to let Reading Clipper read the current page. It only reads pages when you activate it. It processes content locally, never uploads the article and keeps no clip history. It saves only your consent and language choice on this device.
+
+Reading Clipper reuses loaded images when possible. If needed, it can request an image again from its original HTTPS address in anonymous mode with no referrer.
+
+Privacy policy
+https://reading-clipper.pages.dev/privacy/

@@ -37,7 +37,7 @@ For the offline sample and paste test, [download the source code](https://github
 1. Enter `chrome://extensions/` in the address bar.
 2. Turn on **Developer mode** and click **Load unpacked**.
 3. Inside the extracted folder, choose the [extension](extension/) folder that contains `manifest.json`. Leave Developer mode on.
-4. Open Chrome's **Extensions** menu and pin Reading Clipper. Open a web article and click the Reading Clipper icon in the toolbar.
+4. Open Chrome's **Extensions** menu and pin Reading Clipper. Open the [sample article](https://reading-clipper.pages.dev/sample/) and click the Reading Clipper icon. On first use, review the [privacy policy](https://reading-clipper.pages.dev/privacy/) and choose **Agree and start** to enable clipping. **Not now** closes the panel without reading the article.
 
 Chrome uses its own interface language for the extension name and description on the Extensions page, regardless of your panel language.
 
@@ -85,9 +85,9 @@ If a site blocks image access, try right-clicking the original image to copy it.
 
 - `activeTab` and `scripting` let the extension read the current tab and show the panel when you click the icon or use the shortcut.
 - `clipboardWrite` lets it write your selection. It never reads your clipboard.
-- `storage` is used only to remember your panel language on this device.
+- `storage` remembers your language and clipping consent on this device.
 
-Reading Clipper processes selections in memory on the page. It never uploads the article or sends a message. When copying images, it tries loaded images first. Chrome may request an image again from its original URL. Check the preview for private links or access tokens before sharing.
+Reading Clipper processes selections in memory on the page. It never uploads the article or sends a message. When copying images, it tries loaded images first. Chrome may request an image again from its original HTTPS URL. The image server can see the request, including the image URL and your IP address. Check the preview for private links or access tokens before sharing.
 
 ## Contributing
 
@@ -95,7 +95,7 @@ Start with [article extraction](extension/extract/extract.js), [selection and pr
 
 Open [tests/smoke.html](tests/smoke.html) in Chrome to run the local checks. See the [verification notes in Chinese](docs/verification.md) for sample pages and paste results.
 
-Run `python3 package.py` from the repository root to refresh the offline demo, sync the website’s clipper script, language script, icon and version numbers, and build a local ZIP. Run `python3 package.py --check` to list outdated files without writing anything. It exits with a nonzero status if any files need updating.
+Run `python3 package.py` from the repository root to refresh the offline demo, sync the website’s clipper script, language script, icon and version numbers, and build two ZIPs. Use the regular ZIP for local installation. The `-store.zip` with `manifest.json` at the root is for the [Chrome Web Store submission](store/README.md) only. Run `python3 package.py --check` to list outdated files without writing anything. It exits with a nonzero status if any files need updating.
 
 To preview the website, run this from the repository root.
 

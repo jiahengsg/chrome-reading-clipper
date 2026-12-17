@@ -93,7 +93,7 @@ outputs = {
     site / 'index.html': index.encode(),
 }
 stale = [path for path, data in outputs.items() if not path.exists() or path.read_bytes() != data]
-runtime = ['manifest.json', manifest['background']['service_worker'], 'language.js', *scripts,
+runtime = ['manifest.json', manifest['background']['service_worker'], 'language.js', 'consent.js', *scripts,
            '_locales/en/messages.json', '_locales/zh_CN/messages.json',
            *manifest['icons'].values()]
 for name in runtime:
@@ -109,9 +109,12 @@ for path in stale:
     path.write_bytes(outputs[path])
 
 # Only distribute files the extension uses, plus its MIT license.
-archive = project / f'reading-clipper-{version}.zip'
-with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as z:
-    for name in sorted(runtime):
-        z.write(extension / name, f'extension/{name}')
-    z.write(project / 'LICENSE', 'LICENSE')
-print(archive.name, archive.stat().st_size, 'bytes')
+# The Web Store requires manifest.json at the root. Local installations
+# still use the extension/ folder so existing update instructions work.
+for suffix, prefix in [('', 'extension/'), ('-store', '')]:
+    archive = project / f'reading-clipper-{version}{suffix}.zip'
+    with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as z:
+        for name in sorted(runtime):
+            z.write(extension / name, prefix + name)
+        z.write(project / 'LICENSE', 'LICENSE')
+    print(archive.name, archive.stat().st_size, 'bytes')

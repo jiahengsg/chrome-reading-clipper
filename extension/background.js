@@ -20,7 +20,7 @@ chrome.action.onClicked.addListener(async ({id: tabId}) => {
   try {
     await chrome.scripting.executeScript({
       target: {tabId},
-      files: ['language.js', 'extract/extract.js', 'copy.js', 'panel.js']
+      files: ['language.js', 'consent.js', 'extract/extract.js', 'copy.js', 'panel.js']
     });
     await chrome.action.setBadgeText({tabId, text: ''});
     await chrome.action.setTitle({tabId, title: ''});

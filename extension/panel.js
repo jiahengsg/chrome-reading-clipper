@@ -10,9 +10,12 @@
   const {fromRange, targets, within} = globalThis.ReadingExtract;
   const collect = () => globalThis.ReadingExtract.collect(embed?.article);
   const {copyResult, plain} = globalThis.ReadingCopy;
-  const startingRange = selectedRange();
   const language = globalThis.ReadingLanguage;
   if (language.ready) await language.ready;
+  // The extension asks before even looking at a pre-existing selection.
+  // The standalone demos only run on their own sample articles.
+  if (globalThis.ReadingConsent && !await globalThis.ReadingConsent(language)) return;
+  const startingRange = selectedRange();
   const t = (en, zh) => language.current === 'zh-CN' ? zh : en;
   const host = document.createElement('div');
   host.setAttribute('data-reading-clipper', '');

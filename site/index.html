@@ -9,10 +9,10 @@
   <link rel="icon" href="assets/icon.png">
   <link rel="preload" href="assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=0.4.1">
-  <script defer src="language.js?v=0.4.1"></script>
-  <script defer src="clipper.js?v=0.4.1"></script>
-  <script defer src="demo.js?v=0.4.1"></script>
+  <link rel="stylesheet" href="style.css?v=0.4.2">
+  <script defer src="language.js?v=0.4.2"></script>
+  <script defer src="clipper.js?v=0.4.2"></script>
+  <script defer src="demo.js?v=0.4.2"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -120,7 +120,7 @@
         <h2 data-zh="安装到 Chrome">Install in Chrome</h2>
         <p data-zh="下载后解压，就能在本机安装。压缩包里只有 extension 插件文件夹和 MIT 许可证。">The ZIP contains only the extension folder and the MIT license. Unzip it to install Reading Clipper locally.</p>
         <a class="btn primary" href="https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip">
-          <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载 ZIP">Download ZIP</span> <span data-version>v0.4.1</span>
+          <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载 ZIP">Download ZIP</span> <span data-version>v0.4.2</span>
         </a>
       </div>
       <ol class="steps">
@@ -128,7 +128,9 @@
         <li><strong data-zh="开启开发者模式">Turn on Developer mode</strong><p data-zh="在 Chrome 地址栏打开下面的地址，再打开右上角的开关。">Open this address in Chrome and flip the switch in the top right.</p>
           <button class="address"><code>chrome://extensions/</code><svg aria-hidden="true"><use href="#copy"/></svg></button><span id="address-note" role="status"></span>
         </li>
-        <li><strong data-zh="加载 extension 文件夹">Load the extension folder</strong><p data-zh="点击「加载已解压的扩展程序」，选择解压目录里的 extension 文件夹。打开一篇文章，点击工具栏里的摘读图标就能开始。">Click “Load unpacked” and choose the folder named “extension” in the unzipped download. Open an article and click the Reading Clipper icon in the toolbar.</p></li>
+        <li><strong data-zh="加载 extension 文件夹">Load the extension folder</strong><p data-zh="点击「加载已解压的扩展程序」，选择解压目录里的 extension 文件夹。打开样文后点击工具栏里的摘读图标，首次使用时请先阅读并确认隐私说明。">Click “Load unpacked” and choose the folder named “extension” in the unzipped download. Open the sample article, click the toolbar icon and review the privacy notice on first use.</p>
+          <a id="test-article" href="sample/" data-zh="打开样文，试试刚装好的摘读 →">Test your installation on a sample article →</a>
+        </li>
       </ol>
     </section>
 
@@ -161,7 +163,7 @@
         </details>
         <details>
           <summary data-zh="摘读会把文章发给谁？">Where does my selection go?</summary>
-          <p data-zh="单击内容会直接写入剪贴板。多选时，选区保存在当前页面里，点「复制」才写入剪贴板。摘读不会上传文章或替你发送消息。复制图片时，浏览器有时需要从原地址重新读取图片。分享前请留意链接里有没有私密信息。">A single click copies a block to your clipboard. When you select multiple items, they stay on the page until you copy them. Reading Clipper never uploads the article or sends a message. Your browser may fetch an image again from its original address. Review private links before sharing.</p>
+          <p data-zh="单击内容会直接写入剪贴板。多选时，选区保存在当前页面里，点「复制」才写入剪贴板。摘读不会上传文章或替你发送消息。复制图片时，浏览器有时需要从原 HTTPS 地址重新读取图片。分享前请留意链接里有没有私密信息。">A single click copies a block to your clipboard. When you select multiple items, they stay on the page until you copy them. Reading Clipper never uploads the article or sends a message. Your browser may fetch an image again from its original HTTPS address. Review private links before sharing.</p>
         </details>
         <details>
           <summary data-zh="快捷键是什么？">Is there a keyboard shortcut?</summary>
@@ -173,6 +175,7 @@
 
   <footer class="wrap">
     <a class="brand" href="#top"><img src="assets/icon.png" width="24" height="24" alt=""><span data-zh="摘读">Reading Clipper</span></a>
+    <a id="privacy" href="privacy/" data-zh="隐私政策">Privacy policy</a>
     <a href="https://github.com/jiahengsg/chrome-reading-clipper/blob/main/LICENSE" data-zh="MIT 许可证">MIT License</a>
     <a href="https://github.com/jiahengsg/chrome-reading-clipper">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
   </footer>

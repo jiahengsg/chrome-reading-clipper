@@ -6,6 +6,12 @@
 
 Dates use UTC. [All releases and downloads](https://github.com/jiahengsg/chrome-reading-clipper/releases)
 
+### [0.4.2][v042] · 2026-12-17
+
+- The extension now asks for consent before it reads a page for the first time. It remembers your choice locally and uses the same four permissions.
+- Image retries now require HTTPS. Already loaded images can still be copied when the browser allows it.
+- Read the [privacy policy](https://reading-clipper.pages.dev/privacy/) or check your installation on the [sample article](https://reading-clipper.pages.dev/sample/).
+
 ### Website · 2026-12-17
 
 - [Watch the 19-second demo](https://reading-clipper.pages.dev/#film) to see how to expand a paragraph selection to the whole article and paste it into ChatGPT. Click anywhere on the preview to play it in place. The English page adds subtitles to the Chinese recording.
@@ -40,6 +46,12 @@ The initial source version selected the main article by default. You could adjus
 
 日期按世界协调时（UTC）记录。[查看各版本和下载文件](https://github.com/jiahengsg/chrome-reading-clipper/releases)
 
+### [0.4.2][v042] · 2026-12-17
+
+- 首次使用摘读时，先征得你的同意，再读取网页。选择保存在本机，没有新增权限。
+- 图片需要重新请求时只使用原 HTTPS 地址。浏览器允许时，仍可直接复制网页已加载的图片。
+- 官网上可以查看[隐私政策](https://reading-clipper.pages.dev/privacy/#zh-CN)，也可以打开[测试文章](https://reading-clipper.pages.dev/sample/zh/)检查安装结果。
+
 ### 官网更新 · 2026-12-17
 
 - [19 秒演示](https://reading-clipper.pages.dev/#film)展示了如何从一段文字扩大到整篇文章，再粘贴到 ChatGPT。点击封面任意位置就能在首页播放。视频用中文录制，英文页提供英文字幕。
@@ -70,6 +82,7 @@ The initial source version selected the main article by default. You could adjus
 
 首版源码默认选中正文，可以手动增删内容、预览 Markdown，再按原文顺序复制图文。GitHub 从 0.2.0 开始提供正式发布的安装包。
 
+[v042]: https://github.com/jiahengsg/chrome-reading-clipper/releases/tag/v0.4.2
 [v041]: https://github.com/jiahengsg/chrome-reading-clipper/releases/tag/v0.4.1
 [v040]: https://github.com/jiahengsg/chrome-reading-clipper/releases/tag/v0.4.0
 [v030]: https://github.com/jiahengsg/chrome-reading-clipper/releases/tag/v0.3.0

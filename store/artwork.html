@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Clipper · Store artwork</title>
+<style>
+  /* Export at 440 × 280 or 1400 × 560. At 128 × 128 use a transparent canvas. */
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:68% center / cover url(../site/assets/mountains.webp) }
+  .mark { position:relative; width:42vh; aspect-ratio:1; background:#126151; border-radius:22%; box-shadow:0 4vh 8vh #102c30aa,0 0 0 1.25vh #fffcf0 }
+  .sheet { position:absolute; inset:19% 21%; background:#fffcf0 }
+  .ribbon { position:absolute; top:0; right:11%; width:25%; height:50%; background:#ffbc58; clip-path:polygon(0 0,100% 0,100% 75%,50% 100%,0 75%) }
+  .lines { position:absolute; inset:24% 19% 18%; background: linear-gradient(#126151 0 0) left top / 48% 18% no-repeat,linear-gradient(transparent 55%,#126151 55% 69%,transparent 69% 86%,#126151 86%) }
+  @media (aspect-ratio:1/1) {
+    body { background:transparent }
+    .mark { width:75vh; box-shadow:none }
+  }
+</style>
+<div class="mark" role="img" aria-label="Reading Clipper"><div class="sheet"><div class="ribbon"></div><div class="lines"></div></div></div>
+</html>

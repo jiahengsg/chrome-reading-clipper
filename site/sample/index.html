@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why distant mountains look blue · Reading Clipper</title>
+  <link rel="icon" href="../assets/icon.png">
+  <link rel="stylesheet" href="article.css">
+</head>
+<body>
+  <nav>
+    <a href="../"><img src="../assets/icon.png" width="28" height="28" alt="">Reading Clipper</a>
+    <a href="zh/" lang="zh-CN">简体中文</a>
+  </nav>
+  <aside>
+    <img src="../assets/kingfisher.webp" alt="" width="1120" height="747">
+    <p>Try it here. Open Reading Clipper from the Chrome toolbar. Shift-click the photo, then select a paragraph.</p>
+  </aside>
+  <div class="edition">Field notes &nbsp; / &nbsp; 01</div>
+  <article>
+    <h1>Why distant mountains look blue</h1>
+    <p class="lead">Look across a lake at sunset. The trees on the near shore are dark green, but the forest on the far ridge seems to be painted in shades of blue.</p>
+    <figure>
+      <img src="../assets/mountains.webp" width="1392" height="464" alt="Blue ridges beyond a forest lake at sunset">
+      <figcaption>Each new layer of hills looks a little more like the sky behind it.</figcaption>
+    </figure>
+    <section>
+      <h2>Painting with distance</h2>
+      <p>The farther away a ridge is, the more air lies between you and the trees. Scattered light softens their outlines and adds a hint of sky to their color.</p>
+      <p>Artists call this aerial perspective. To recreate it in a drawing, blend each color channel of the trees toward the sky by a fraction between zero and one.</p>
+      <pre><code class="language-js"><b>function</b> mix(forest, sky, haze) {
+  <b>return</b> Math.round(forest + (sky - forest) * haze);
+}</code></pre>
+    </section>
+    <section>
+      <h2>Three ridges, one forest</h2>
+      <p>Start with a green forest (#18473E) and a pale blue sky (#B0D5F2). Increase the haze and watch the color change.</p>
+      <table>
+        <thead><tr><th>Ridge</th><th>Haze</th><th>Color</th></tr></thead>
+        <tbody>
+          <tr><td>Near</td><td>0%</td><td style="--swatch:#18473E">#18473E</td></tr>
+          <tr><td>Middle</td><td>50%</td><td style="--swatch:#648E98">#648E98</td></tr>
+          <tr><td>Far</td><td>75%</td><td style="--swatch:#8AB2C5">#8AB2C5</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </article>
+  <footer><a href="../#install">Installation guide</a><a href="../privacy/">Privacy policy</a></footer>
+</body>
+</html>

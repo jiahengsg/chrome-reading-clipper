@@ -25,6 +25,7 @@
     if (el.complete && (el.currentSrc || el.src) === src) {
       try { return raster(el, src); } catch { /* Try a public CORS-enabled image. */ }
     }
+    if (!src.startsWith('https://')) throw Error('Image retry requires HTTPS');
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.referrerPolicy = 'no-referrer';

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>为什么远山看起来是蓝色的？ · 摘读</title>
+  <link rel="icon" href="../../assets/icon.png">
+  <link rel="stylesheet" href="../article.css">
+</head>
+<body>
+  <nav>
+    <a href="../../"><img src="../../assets/icon.png" width="28" height="28" alt="">摘读</a>
+    <a href="../" lang="en">English</a>
+  </nav>
+  <aside>
+    <img src="../../assets/kingfisher.webp" alt="" width="1120" height="747">
+    <p>试试摘读。点击 Chrome 工具栏的摘读图标，按住 Shift 点一下图片，再松开 Shift 选一段文字。</p>
+  </aside>
+  <div class="edition">自然笔记 &nbsp; / &nbsp; 01</div>
+  <article>
+    <h1>为什么远山看起来是蓝色的？</h1>
+    <p class="lead">傍晚，站在湖边放眼望去。近处的树木是深绿色的，远处山脊上的森林却像是用深浅不一的蓝色画出来的。</p>
+    <figure>
+      <img src="../../assets/mountains.webp" width="1392" height="464" alt="落日下的湖面和青蓝色山峦">
+      <figcaption>山越远，颜色就越接近它背后的天空。</figcaption>
+    </figure>
+    <section>
+      <h2>怎么画出远近感？</h2>
+      <p>山越远，你和树木之间的空气就越多。散射的光让树木的轮廓变得柔和，也给它们染上了一点天空的颜色。</p>
+      <p>画家把这种现象叫作空气透视。要用代码画出这种效果，可以取一个 0 到 1 之间的比例，把树木的红、绿、蓝三个颜色通道逐渐调向天空的颜色。</p>
+      <pre><code class="language-js"><b>function</b> mix(forest, sky, haze) {
+  <b>return</b> Math.round(forest + (sky - forest) * haze);
+}</code></pre>
+    </section>
+    <section>
+      <h2>同一片森林，三重山色</h2>
+      <p>把森林的深绿（#18473E）和天空的浅蓝（#B0D5F2）按不同比例混合。看看雾气加重时，山的颜色会怎么变。</p>
+      <table>
+        <thead><tr><th>山脊</th><th>雾气比例</th><th>颜色</th></tr></thead>
+        <tbody>
+          <tr><td>近景</td><td>0%</td><td style="--swatch:#18473E">#18473E</td></tr>
+          <tr><td>中景</td><td>50%</td><td style="--swatch:#648E98">#648E98</td></tr>
+          <tr><td>远景</td><td>75%</td><td style="--swatch:#8AB2C5">#8AB2C5</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </article>
+  <footer><a href="../../#install">安装说明</a><a href="../../privacy/#zh-CN">隐私政策</a></footer>
+</body>
+</html>

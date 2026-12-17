@@ -194,6 +194,7 @@ kbd { display: inline-block; text-align: center; padding: 1px 6px; min-width: 24
 .info { display: grid; grid-template-columns: 43% 1fr; gap: 5%; margin-top: 90px; padding: 68px 0 0; border-top: 1px solid var(--line) }
 .info p { max-width: 39em; line-height: 1.65; overflow-wrap: anywhere }
 #install > div p { max-width: 325px; margin: 12px 0 26px }
+#test-article { display:inline-block; color:var(--teal); font-weight:550; margin-top:10px; text-decoration:underline; text-underline-offset:4px }
 .steps { padding: 0; list-style: none; counter-reset: step }
 .steps li { position: relative; padding-left: 48px; counter-increment: step }
 .steps li + li { margin-top: 28px }
