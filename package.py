@@ -1,13 +1,19 @@
-"""Build the offline demo, sync website helpers and package a local ZIP."""
+"""Build the offline demo, sync the website and package a local ZIP."""
+import argparse
 import json
+import re
 from pathlib import Path
-from shutil import copyfile
 from zipfile import ZipFile, ZIP_DEFLATED
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--check', action='store_true', help='report stale files without writing')
+args = parser.parse_args()
 
 project = Path(__file__).resolve().parent
 extension = project / 'extension'
 site = project / 'site'
 manifest = json.loads((extension / 'manifest.json').read_text())
+version = manifest['version']
 
 
 def sample(filename, lang, toggle):
@@ -22,7 +28,8 @@ def sample(filename, lang, toggle):
 
 scripts = ['extract/extract.js', 'copy.js', 'panel.js']
 bundle = '\n'.join((extension / name).read_text() for name in scripts)
-language = (extension / 'language.js').read_text()
+clipper = 'function toggleClipper() {\n' + bundle + '\n}\n'
+language = (extension / 'language.js').read_bytes().decode()
 assert '</script' not in (language + bundle).lower()
 demo = '''<!doctype html>
 <html data-demo>
@@ -49,10 +56,7 @@ document.body.append(document.importNode(article.content, true));
   #try { background:var(--teal); color:white; padding:.2em 1em }
 </style>
 <script>
-function toggleClipper() {
-''' + bundle + '''
-}
-// Keep the sample article and any highlighted passage intact when switching.
+''' + clipper + '''// Keep the sample article and any highlighted passage intact when switching.
 function localizeControls() {
   const template = document.getElementById(ReadingLanguage.current);
   const nav = template.content.querySelector('nav').cloneNode(true);
@@ -73,24 +77,41 @@ toggleClipper();
 </body>
 </html>
 '''
-(project / 'try.html').write_text(demo)
-for name in ('language.js', 'copy.js'):
-    copyfile(extension / name, site / name)
-copyfile(extension / 'icons/128.png', site / 'assets/icon.png')
+index = (site / 'index.html').read_bytes().decode()
+index = re.sub(r'\?v=\d+(?:\.\d+)*', f'?v={version}', index)
+index = re.sub(r'<span data-version>v\d+(?:\.\d+)*</span>',
+               f'<span data-version>v{version}</span>', index)
+if (f'<span data-version>v{version}</span>' not in index or
+        any(f'"{asset}?v={version}"' not in index
+            for asset in ('style.css', 'language.js', 'clipper.js', 'demo.js'))):
+    parser.error('Check the download version and versioned assets in site/index.html.')
+outputs = {
+    project / 'try.html': demo.encode(),
+    site / 'clipper.js': clipper.encode(),
+    site / 'language.js': language.encode(),
+    site / 'assets/icon.png': (extension / 'icons/128.png').read_bytes(),
+    site / 'index.html': index.encode(),
+}
+stale = [path for path, data in outputs.items() if not path.exists() or path.read_bytes() != data]
+runtime = ['manifest.json', manifest['background']['service_worker'], 'language.js', *scripts,
+           '_locales/en/messages.json', '_locales/zh_CN/messages.json',
+           *manifest['icons'].values()]
+for name in runtime:
+    if not (extension / name).is_file():
+        parser.error(f'Missing extension file: {name}')
+if args.check:
+    if stale:
+        paths = '\n'.join(str(path.relative_to(project)) for path in stale)
+        parser.exit(1, f'Out of date:\n{paths}\nRun python3 package.py to refresh these files.\n')
+    parser.exit()
 
-archive = project / ('reading-clipper-' + manifest['version'] + '.zip')
+for path in stale:
+    path.write_bytes(outputs[path])
+
+# Only distribute files the extension uses, plus its MIT license.
+archive = project / f'reading-clipper-{version}.zip'
 with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as z:
-    for file in sorted(extension.rglob('*')):
-        if file.is_file() and file.suffix in ('.png', '.js', '.json'):
-            z.write(file, file.relative_to(project))
-    for name in ('try.html', 'README.md', 'README.zh-CN.md', 'LICENSE',
-                 'docs/clipper.png', 'docs/clipper-en.png', 'docs/quick-copy.png',
-                 'docs/quick-copy-en.png', 'docs/verification.md',
-                 'site/index.html', 'site/style.css', 'site/demo.js', 'site/copy.js',
-                 'site/language.js', 'site/assets/icon.png', 'site/assets/kingfisher.webp',
-                 'site/assets/mountains.webp', 'site/assets/newsreader.woff2',
-                 'site/assets/newsreader-italic.woff2', 'site/assets/OFL.txt',
-                 'tests/paste.html', 'tests/smoke.html', 'tests/demo.html',
-                 'tests/demo.en.html', 'tests/samples.json', 'package.py'):
-        z.write(project / name, name)
+    for name in sorted(runtime):
+        z.write(extension / name, f'extension/{name}')
+    z.write(project / 'LICENSE', 'LICENSE')
 print(archive.name, archive.stat().st_size, 'bytes')

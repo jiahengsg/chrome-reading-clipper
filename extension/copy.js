@@ -125,7 +125,9 @@
       await textOnly(text);
       return {complete: false, note: textNotice + (zh ? '' : ' ') + warning};
     }
-    const data = {'image/png': await asPNG(sheet(images, zh))};
+    // Start the clipboard write while the click still authorizes it. The
+    // browser can finish encoding the PNG several seconds later.
+    const data = {'image/png': asPNG(sheet(images, zh))};
     if (mode === 'mixed') {
       const byPicture = new Map(images.map(i => [i.picture, i]));
       const html = blocks.map(b => {

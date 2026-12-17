@@ -9,10 +9,10 @@
   <link rel="icon" href="assets/icon.png">
   <link rel="preload" href="assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=0.4.0">
-  <script defer src="language.js?v=0.4.0"></script>
-  <script defer src="copy.js?v=0.4.0"></script>
-  <script defer src="demo.js?v=0.4.0"></script>
+  <link rel="stylesheet" href="style.css?v=0.4.1">
+  <script defer src="language.js?v=0.4.1"></script>
+  <script defer src="clipper.js?v=0.4.1"></script>
+  <script defer src="demo.js?v=0.4.1"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -33,7 +33,7 @@
       </div>
       <div class="tools">
         <a href="https://github.com/jiahengsg/chrome-reading-clipper">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
-        <button id="language" class="language"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="简体中文">English</span></button>
+        <button id="language" class="language"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="English">Chinese</span></button>
       </div>
     </nav>
   </header>
@@ -54,48 +54,51 @@
 
     <section id="demo">
       <div class="section-head">
-        <div>
-          <h2 data-zh="试着摘一段">Try a clip</h2>
-          <p data-zh="点一下就能复制一块内容。想一起复制几块？按住 Shift 点第一块，或先点「多选」。">Click any block to copy it. To combine several blocks, Shift-click the first one or choose “Select multiple”.</p>
-        </div>
-        <button class="quiet" id="restart"><svg aria-hidden="true"><use href="#reset"/></svg><span data-zh="重置">Reset</span></button>
+        <h2 data-zh="试着摘一段">Try a clip</h2>
+        <p class="pointer" data-zh="把鼠标移到图片上，按 ↑ 把图注也框进来。点一下就能复制。">Hover over the photo. Press ↑ to include the caption, then click to copy both.</p>
+        <p class="touch" data-zh="轻点样文中的图或文字即可复制。想一起复制几处，先点「多选」。">Tap a picture or paragraph to copy it. Tap “Select multiple” to combine a few.</p>
       </div>
       <div class="stage">
         <div class="window">
           <div class="bar">
             <span class="dots" aria-hidden="true"></span>
-            <span id="demo-hint">Sample article</span>
-            <button class="btn" id="multiple" aria-pressed="false" data-zh="多选">Select multiple</button>
+            <span id="sample-label" data-zh="示例文章">Sample article</span>
+            <span id="trail"></span>
+            <button class="quiet" id="restart"><svg aria-hidden="true"><use href="#reset"/></svg><span data-zh="重置">Reset</span></button>
           </div>
           <div class="spread">
-            <article>
-              <h3><button class="pick" id="heading" aria-pressed="false" data-zh="为什么远山看起来是蓝色的？">Why do distant mountains look blue?</button></h3>
-              <button class="pick picture" aria-pressed="false" id="figure">
+            <article id="sample">
+              <h1 data-zh="为什么远山看起来是蓝色的？">Why do distant mountains look blue?</h1>
+              <figure>
                 <img src="assets/mountains.webp" width="1392" height="464" alt="Blue ridges beyond a forest lake at sunset">
-              </button>
-              <p><button class="pick" id="passage" aria-pressed="false" data-zh="山越远，你和山之间的空气就越多。空气把蓝色的阳光散射到你眼中，给远处的树林蒙上一层淡蓝色。">The farther away a ridge is, the more air lies between you and the trees. That air scatters blue sunlight toward your eyes, lending the distant forest a blue tint.</button></p>
-              <p><button class="pick" aria-pressed="false" data-zh="画家把这种现象叫作空气透视。画风景时，可以让远处的山脊逐渐接近天空的颜色。">Painters call this aerial perspective. To draw a landscape, blend each ridge a little closer to the color of the sky.</button></p>
-              <button class="pick snippet" id="snippet" aria-pressed="false"><code><b>const</b> ridge = mix(forest, sky, haze);</code></button>
+                <figcaption data-zh="近处的树林是深绿色的，远处的山脊却一层比一层蓝。">Dark green trees in the foreground give way to layers of blue.</figcaption>
+              </figure>
+              <p data-zh="山越远，你和山之间的空气就越多。空气把蓝色的阳光散射到你眼中，给远处的树林蒙上一层淡蓝色。">The farther away a ridge is, the more air lies between you and the trees. That air scatters blue sunlight toward your eyes, lending the distant forest a blue tint.</p>
+              <section>
+                <h2 data-zh="怎么画出远近感？">Painting with distance</h2>
+                <p class="lead" data-zh="画家把这种现象叫作空气透视。画风景时，可以让远处的山脊逐渐接近天空的颜色。">Painters call this aerial perspective. To draw a landscape, blend each ridge a little closer to the color of the sky.</p>
+                <pre><code class="language-js"><b>const</b> ridge = mix(forest, sky, haze);</code></pre>
+              </section>
             </article>
             <aside>
-              <div class="panel-title">
-                <img src="assets/icon.png" alt="" width="25" height="25">
-                <strong data-zh="摘读">Reading Clipper</strong>
-                <button class="quiet language"><svg aria-hidden="true"><use href="#globe"/></svg><span data-zh="简体中文">English</span></button>
-              </div>
-              <div class="summary">
-                <span id="count" aria-live="polite"></span>
-                <button class="quiet" id="add-title" hidden data-zh="补标题">Add headings</button>
-                <button class="quiet" id="clear" hidden data-zh="清空">Clear</button>
-              </div>
-              <ol id="preview"></ol>
-              <div class="panel-actions" hidden>
-                <button class="btn primary" id="copy-clip"><svg aria-hidden="true"><use href="#copy"/></svg><span></span></button>
-                <button class="quiet" id="copy-text" data-zh="只复制文字">Copy as text</button>
+              <div class="dock">
+                <div id="panel"></div>
+                <div class="finished">
+                  <p id="result" role="status"></p>
+                  <button class="btn primary" id="again"><svg aria-hidden="true"><use href="#reset"/></svg><span data-zh="再试一次">Try again</span></button>
+                </div>
+                <div class="guide">
+                  <h3 data-zh="试试这几个操作">A few things to try</h3>
+                  <dl>
+                    <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-zh="逐级扩大或缩小范围">Expand or narrow the outline</dd></div>
+                    <div><dt><kbd>Shift</kbd><span data-zh=" + 单击"> + click</span></dt><dd data-zh="开始多选">Select multiple items</dd></div>
+                    <div><dt data-zh="拖选">Drag</dt><dd data-zh="只摘一句话">Pick a single sentence</dd></div>
+                    <div><dt><kbd>Esc</kbd></dt><dd data-zh="退出试读">Exit the demo</dd></div>
+                  </dl>
+                </div>
               </div>
             </aside>
           </div>
-          <p role="status" id="result"></p>
         </div>
       </div>
       <noscript>Enable JavaScript to try clipping.</noscript>
@@ -104,9 +107,9 @@
     <section class="info" id="install">
       <div>
         <h2 data-zh="安装到 Chrome">Install in Chrome</h2>
-        <p data-zh="下载并解压 ZIP 文件，即可在 Chrome 中本地安装摘读。扩展面板支持英语和简体中文。">Download and unzip the ZIP file to install Reading Clipper locally. The panel supports English and Simplified Chinese.</p>
+        <p data-zh="下载后解压，就能在本机安装。压缩包里只有 extension 插件文件夹和 MIT 许可证。">The ZIP contains only the extension folder and the MIT license. Unzip it to install Reading Clipper locally.</p>
         <a class="btn primary" href="https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip">
-          <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载 ZIP">Download ZIP</span>
+          <svg aria-hidden="true"><use href="#download"/></svg><span data-zh="下载 ZIP">Download ZIP</span> <span data-version>v0.4.1</span>
         </a>
       </div>
       <ol class="steps">
@@ -123,7 +126,7 @@
       <div class="questions">
         <details>
           <summary data-zh="装好扩展后，怎么调整复制范围？">How do I adjust what the extension copies?</summary>
-          <p data-zh="摘读默认不选中任何内容。把鼠标移到想摘的地方，边框会显示复制范围。按 ↑ 逐级扩大范围，按 ↓ 逐级缩小。单击即可复制框内的图文，复制成功后摘读自动退出。随时按 Esc 也能退出。这里的试读只演示固定内容块，复制后可以继续试。">By default, the extension starts with nothing selected. Hover to see what you’ll copy. Press ↑ to expand the outline one level at a time or ↓ to shrink it. Click to copy the text and images inside. The extension exits after a successful copy. Press Esc to exit at any time. The demo uses fixed blocks and stays open so you can try again.</p>
+          <p data-zh="摘读默认不选中任何内容。把鼠标移到想摘的地方，边框会显示复制范围。按 ↑ 逐级扩大范围，按 ↓ 逐级缩小。单击即可复制框内的图文，复制成功后摘读自动退出。随时按 Esc 也能退出。官网试读使用同一套操作，只对示例文章生效。退出后点「再试一次」就能重新开始。">By default, the extension starts with nothing selected. Hover to see what you’ll copy. Press ↑ to expand the outline one level at a time or ↓ to shrink it. Click to copy the text and images inside. The extension exits after a successful copy. Press Esc to exit at any time. The demo works the same way within the sample article. Click “Try again” to restart.</p>
         </details>
         <details>
           <summary data-zh="怎么一起复制好几处内容？">How do I copy several parts of a page together?</summary>
@@ -143,7 +146,7 @@
         </details>
         <details>
           <summary data-zh="怎么切换界面语言？">How do I change the interface language?</summary>
-          <p data-zh="网站和扩展面板默认跟随浏览器界面语言。浏览器使用简体中文时显示中文，其他情况显示英语。点击网页或面板顶部的地球图标即可切换，选择会保存在本机。切换语言不会翻译你摘录的网页原文。安装页上的扩展名称和描述由 Chrome 的界面语言决定。">The site and extension panel use Simplified Chinese if your browser interface is in Simplified Chinese. Otherwise, they use English. Click the globe at the top of the page or panel to switch. Your choice is saved on this device. The extension keeps the original language of anything you clip. Chrome uses its own interface language for the extension name and description on the installation page.</p>
+          <p data-zh="网站和扩展面板默认跟随浏览器界面语言。浏览器使用简体中文时显示中文，其他情况显示英语。官网右上角显示可以切换到的语言。点「English」切到英文，点「Chinese」切回简体中文。扩展面板用地球图标切换。选择会保存在本机。切换语言不会翻译你摘录的网页原文。安装页上的扩展名称和描述由 Chrome 的界面语言决定。">The site and extension panel use Simplified Chinese if your browser interface is in Simplified Chinese. Otherwise, they use English. The website button shows the language you can switch to. Click “Chinese” for Simplified Chinese or “English” for English. In the extension, click the globe. Your choice is saved on this device. The extension keeps the original language of anything you clip. Chrome uses its own interface language for the extension name and description on the installation page.</p>
         </details>
         <details>
           <summary data-zh="摘读会把文章发给谁？">Where does my selection go?</summary>

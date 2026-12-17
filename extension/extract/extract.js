@@ -441,9 +441,9 @@
     return blocks;
   }
 
-  function collect() {
+  function collect(root = document.body) {
     if (!document.body || excluded(document.documentElement) || excluded(document.body)) return [];
-    const blocks = scan(document.body);
+    const blocks = scan(root);
     markBody(blocks);
     return blocks;
   }

@@ -12,13 +12,17 @@ Free and open source under the [MIT license](LICENSE).
 
 If your browser's interface is in Simplified Chinese, Reading Clipper opens in Simplified Chinese by default. For all other browser languages, it opens in English.
 
-Click the globe at the top of the panel or website to switch languages. The website, offline demo and extension each save your preference on this device. Switching the panel language never translates the article or your selection.
+Click the globe at the top of the panel or website to switch languages. The website, offline demo and extension each save your preference on this device. Switching the interface language leaves the original text you selected unchanged.
 
 ## Try it without installing
 
-[Try the interactive sample](https://reading-clipper.pages.dev/#demo) on a phone or computer. In this simplified demo, click a paragraph to copy it. To collect several items, click **Select multiple** or hold **Shift** while clicking the first item, then release **Shift** and click the rest.
+[Try Reading Clipper online](https://reading-clipper.pages.dev/#demo). The demo uses the extension’s panel and the same code for selecting and copying content. You can only select content within the sample article.
 
-To try the full panel offline, extract the ZIP and open the local [try.html](try.html) file in Chrome. Both languages share this one file in the top-level folder. On first use, your browser's interface language determines the language of both the sample article and the panel. After switching the panel language, reload the demo to read the sample in that language.
+On a computer, hover over the last paragraph. Press **↑** once to include the whole section and again to include the entire article. Press **↓** to shrink the selection. Click to copy. After a successful copy, the panel closes. Click **Try again** to reopen it.
+
+To collect several passages, click **Select multiple** or hold **Shift** while clicking the first passage, then release **Shift** and click the rest. On a phone, tap a passage to copy it or tap **Select multiple** to pick several.
+
+For the offline sample and paste test, [download the source code](https://github.com/jiahengsg/chrome-reading-clipper/archive/refs/heads/main.zip), unzip it and open [try.html](try.html) in Chrome. Both languages share this one file in the top-level folder. On first use, your browser's interface language determines the language of both the sample article and the panel. After switching the panel language, reload the demo to read the sample in that language.
 
 1. Hold **Shift** and click the first diagram. Release **Shift**, then drag across a sentence above the diagram.
 2. Click **Preview**. The sentence comes first, even though you picked the diagram first.
@@ -26,7 +30,7 @@ To try the full panel offline, extract the ZIP and open the local [try.html](try
 
 ## Install in Chrome
 
-[Download the ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip) and extract it to a permanent location. Chrome loads the files directly from that folder, with no build step.
+[Download the ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip) and extract it to a permanent location. The install ZIP contains only the `extension` folder and the MIT license. Chrome loads the files directly from that folder, with no build step.
 
 1. Enter `chrome://extensions/` in the address bar.
 2. Turn on **Developer mode** and click **Load unpacked**.
@@ -87,7 +91,9 @@ Reading Clipper processes selections in memory on the page. It never uploads the
 
 Start with [article extraction](extension/extract/extract.js), [selection and preview](extension/panel.js) or [clipboard handling](extension/copy.js). After editing, reload the extension at `chrome://extensions/` and refresh the article.
 
-Open [tests/smoke.html](tests/smoke.html) in Chrome to run the local checks. See the [verification notes in Chinese](docs/verification.md) for sample pages and paste results. Run `python3 package.py` from the repository root to refresh the demo, sync the site’s language and clipboard scripts and icon, and build a local ZIP.
+Open [tests/smoke.html](tests/smoke.html) in Chrome to run the local checks. See the [verification notes in Chinese](docs/verification.md) for sample pages and paste results.
+
+Run `python3 package.py` from the repository root to refresh the offline demo, sync the website’s clipper script, language script, icon and version numbers, and build a local ZIP. Run `python3 package.py --check` to list outdated files without writing anything. It exits with a nonzero status if any files need updating.
 
 To preview the website, run this from the repository root.
 

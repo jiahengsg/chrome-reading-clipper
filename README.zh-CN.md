@@ -10,15 +10,19 @@
 
 ## 界面语言
 
-摘读默认跟随浏览器的界面语言。浏览器使用简体中文时，摘读显示简体中文，其他情况下显示英文。点面板或官网顶部的地球图标就能切换语言。切换面板语言不会翻译原文，已选内容也保持原样。
+摘读默认跟随浏览器的界面语言。浏览器使用简体中文时，摘读显示简体中文，其他情况下显示英文。点面板或官网顶部的地球图标就能切换语言。切换界面语言不会翻译已选的原文。
 
 官网、离线试读和扩展会在本机分别记住你的语言选择，互不影响。
 
 ## 免安装试用
 
-手机和电脑都能[在线试读](https://reading-clipper.pages.dev/#demo)。官网提供简化演示，点一下段落就能复制。想选多处，先点「多选」，或按住 **Shift** 点第一处，松开后继续点选。
+[在线试读](https://reading-clipper.pages.dev/#demo)用的是扩展原有的面板，选择和复制也用同一套代码。试读时只能选取样文里的内容。
 
-想离线试用完整面板，解压下载的 ZIP，用 Chrome 打开解压目录下的 [try.html](try.html)。中英文共用这一个文件。首次打开时，样文和面板会根据浏览器界面语言自动选择中文或英文。切换面板语言后，刷新试读页就能换成对应语言的样文。
+在电脑上，把鼠标移到样文的最后一段上，按一次 **↑** 将范围扩大到本节，再按一次扩大到整篇，按 **↓** 逐级缩小。单击复制，成功后摘读会自动退出。点「再试一次」就能重新打开。
+
+想选多处，先点「多选」，或按住 **Shift** 点第一处，松开后继续点选。在手机上，轻点段落就能复制，也可以点「多选」后逐段点选。
+
+想离线试读或测试粘贴，请[下载项目源码](https://github.com/jiahengsg/chrome-reading-clipper/archive/refs/heads/main.zip)，解压后用 Chrome 打开 [try.html](try.html)。中英文共用这一个文件。首次打开时，样文和面板会根据浏览器界面语言自动选择中文或英文。切换面板语言后，刷新试读页就能换成对应语言的样文。
 
 1. 按住 **Shift** 点第一张图，松开 **Shift**，再拖选图片上方的一句话。
 2. 点「预览」。虽然先选了图，那句话仍然排在图前面。
@@ -26,7 +30,7 @@
 
 ## 安装到 Chrome
 
-先[下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)，解压到准备长期保留的位置。Chrome 会直接从这里读取文件，无需构建。
+先[下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)，解压到准备长期保留的位置。安装包里只有 `extension` 插件文件夹和 MIT 许可证。Chrome 会直接从这里读取文件，无需构建。
 
 1. 在地址栏输入 `chrome://extensions/` 并打开。
 2. 开启「开发者模式」，点「加载已解压的扩展程序」。
@@ -87,7 +91,9 @@ Chrome 扩展程序页面上的名称和描述由 Chrome 自身的界面语言�
 
 可以从[正文提取](extension/extract/extract.js)、[选区和预览](extension/panel.js)或[剪贴板处理](extension/copy.js)入手。改完代码后，在 `chrome://extensions/` 重新加载扩展，再刷新文章页。
 
-用 Chrome 打开 [tests/smoke.html](tests/smoke.html) 可运行本地检查。[中文验证记录](docs/verification.md)列出了样本网页和粘贴结果。在仓库根目录运行 `python3 package.py` 可更新试用页，同步官网的语言脚本、复制脚本和图标，并生成本地 ZIP 包。
+用 Chrome 打开 [tests/smoke.html](tests/smoke.html) 可运行本地检查。[中文验证记录](docs/verification.md)列出了样本网页和粘贴结果。
+
+在仓库根目录运行 `python3 package.py` 可更新离线试读页，同步官网的摘读脚本、语言脚本、图标和版本号，并生成本地 ZIP 包。运行 `python3 package.py --check` 只检查同步状态，不写入文件。有文件需要更新时，命令会列出路径并返回非零退出码。
 
 要预览官网，在仓库根目录运行以下命令。
 

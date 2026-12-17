@@ -210,6 +210,9 @@ try {
   check(auto.includes('先统计阅读量。') && auto.includes('再分析广告对阅读量的影响。'),
     '自动选择保留推广两侧的正文和讨论广告的句子');
   check(!/限时推广|左栏推荐|右栏推荐/.test(auto), '自动选择跳过推广和左右侧栏');
+  const scoped = ReadingCopy.plain(ReadingExtract.collect(sample).filter(b => b.auto));
+  check(scoped.startsWith('## 阅读统计') && scoped.includes('print(value)') && !scoped.includes('示例标题'),
+    '试读只在样文里选正文，不带入外层网页的标题');
 
   const partOnly = ReadingCopy.plain(ReadingExtract.within(sample));
   check(partOnly.startsWith('## 阅读统计') && partOnly.includes('print(value)') &&

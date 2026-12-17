@@ -5,7 +5,10 @@
     return;
   }
 
-  const {collect, fromRange, targets, within} = globalThis.ReadingExtract;
+  // The website embeds the same panel beside a single sample article.
+  const embed = globalThis.ReadingClipperEmbed;
+  const {fromRange, targets, within} = globalThis.ReadingExtract;
+  const collect = () => globalThis.ReadingExtract.collect(embed?.article);
   const {copyResult, plain} = globalThis.ReadingCopy;
   const startingRange = selectedRange();
   const language = globalThis.ReadingLanguage;
@@ -110,7 +113,7 @@
     .compact header {padding:8px 10px 8px 12px}
     .compact > :not(header),.compact .move {display:none}
   `);
-  root.adoptedStyleSheets = [style];
+  root.adoptedStyleSheets = embed ? [style, embed.style] : [style];
 
   // Only local labels and textContent enter the panel. Never replay page HTML.
   function make(parent, tag, cls, text) {
@@ -251,11 +254,14 @@
 
   async function switchLanguage() {
     const save = language.set(t('zh-CN', 'en'));
-    translate();
-    // Only generated labels change. The page and the selection stay intact.
-    refresh(false);
+    if (!embed) localize();
     try { await save; }
     catch { message(t('Could not save the language for next time.', '未能保存这次语言选择。')); }
+  }
+
+  function localize() {
+    translate();
+    refresh(false);
   }
 
   const picked = new Set();
@@ -268,6 +274,7 @@
     if (!selection?.rangeCount || selection.isCollapsed) return;
     const r = selection.getRangeAt(0);
     if (r.commonAncestorContainer.getRootNode() !== document) return;
+    if (embed && !embed.article.contains(r.commonAncestorContainer)) return;
     return r.cloneRange();
   }
 
@@ -349,6 +356,7 @@
     brand.textContent = multiple ? t('Reading Clipper','摘读') : t('Click to copy','单击复制');
     updateScope();
     const selected = ordered();
+    embed?.onSelection(multiple, selected.length);
     const n = selected.reduce((sum,b)=>sum+b.images.length,0);
     for (const el of marked) el.removeAttribute('data-rc-picked');
     marked.clear();
@@ -401,6 +409,10 @@
     if (quickPick) {
       if (result.complete) {
         close();
+        if (embed) {
+          embed.copied(result.note);
+          return;
+        }
         panel.remove();
         host.dataset.readingClipper = "notice";
         const toast = make(root,'div','toast',result.note);
@@ -442,10 +454,14 @@
     a:['Link','链接'], li:['Item','列表项'], ol:['List','列表'], ul:['List','列表'],
     blockquote:['Quote','引用'], table:['Table','表格']
   };
+  function scopeLabel(el) {
+    const name = names[el.localName] ||
+      (el.matches('h1,h2,h3,h4,h5,h6,[role=heading]') ? ['Heading','标题'] : ['Block','区块']);
+    return t(...name);
+  }
   function updateScope() {
-    const name = hover && (names[hover.localName] ||
-      (hover.matches('h1,h2,h3,h4,h5,h6,[role=heading]') ? ['Heading','标题'] : ['Block','区块']));
-    scopeName.textContent = name ? t(...name) : t('Scope','范围');
+    scopeName.textContent = hover ? scopeLabel(hover) : t('Scope','范围');
+    embed?.onScope(hover ? chain.map(scopeLabel) : [], depth);
   }
   function setHover(el) {
     if (hover === el) return;
@@ -456,7 +472,7 @@
   }
   function point(el) {
     origin = el;
-    chain = el && el !== host ? targets(el) : [];
+    chain = el && el !== host && (!embed || embed.article.contains(el)) ? targets(el) : [];
     depth = 0;
     setHover(chain[depth]);
   }
@@ -485,9 +501,11 @@
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s=>s!==marks);
     host.remove();
     delete globalThis.dismissReadingClipper;
+    embed?.onSelection(false, 0);
   }
   globalThis.dismissReadingClipper = close;
-  document.documentElement.append(host);
+  (embed?.mount || document.documentElement).append(host);
+  if (embed) on('reading-clipper-language', localize);
   on('keydown',e=>{
     if (e.key === 'Escape') { close(); return; }
     if (!hover || busy || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
@@ -517,6 +535,7 @@
   });
   on('click',e=>{
     if (e.target===host || e.altKey || e.ctrlKey || e.metaKey || e.button) return;
+    if (embed && !embed.article.contains(e.target)) return;
     if (e.target !== origin) point(e.target);
     if (!hover && !dragged) return;
     e.preventDefault();
