@@ -12,7 +12,9 @@
   const copyClip = $('#copy-clip');
   const copyText = $('#copy-text');
   const message = $('#result');
-  const defaults = picks.map(isPicked);
+  const multiple = $('#multiple');
+  const clear = $('#clear');
+  let multi = false;
   let copying = false;
   let revision = 0;
 
@@ -47,15 +49,23 @@
     return {markdown, images};
   }
 
+  function copyMode(selected) {
+    if (!selected.includes($('#figure'))) return 'text';
+    return selected.length === 1 ? 'images' : 'mixed';
+  }
+
   function updateButtons() {
-    const n = picks.filter(isPicked).length;
-    const withImage = isPicked($('#figure'));
+    const selected = picks.filter(isPicked);
+    const n = selected.length;
+    const mode = copyMode(selected);
+    $('.panel-actions').hidden = !multi;
     copyClip.disabled = copying || !n;
     copyText.disabled = copying;
-    copyText.hidden = !withImage || n === 1;
+    copyText.hidden = mode !== 'mixed';
     $('#copy-clip span').textContent = copying ? t('Copying…', '复制中…') :
-      !withImage ? t('Copy text', '复制文字') :
-      n === 1 ? t('Images only', '只复制图片') : t('Copy text & images', '复制图文');
+      !n ? t('Copy', '复制') :
+      mode === 'text' ? t('Copy text', '复制文字') :
+      mode === 'images' ? t('Copy image', '复制图片') : t('Copy text & images', '复制图文');
   }
 
   function render() {
@@ -63,7 +73,11 @@
     const selected = picks.filter(isPicked);
     const n = selected.length;
     $('#count').textContent = t(n + (n === 1 ? ' item' : ' items') + ' selected', '已选 ' + n + ' 项');
-    $('#all').textContent = n ? t('Clear', '清空') : t('Select article', '选正文');
+    multiple.setAttribute('aria-pressed', String(multi));
+    $('#demo-hint').textContent = multi
+      ? t('Click to add or remove', '点一下选中，再点取消')
+      : t('Sample article', '示例文章');
+    clear.hidden = !n;
     $('#add-title').hidden = !n || isPicked($('#heading'));
     message.textContent = '';
     preview.replaceChildren();
@@ -83,25 +97,28 @@
         setPicked(element, false);
         render();
         const buttons = preview.querySelectorAll('button');
-        (buttons[index] || buttons[index - 1] || $('#all')).focus({preventScroll: true});
+        (buttons[index] || buttons[index - 1] || multiple).focus({preventScroll: true});
       };
       row.append(remove);
       preview.append(row);
     }
     if (!n) {
       const row = document.createElement('li');
-      row.textContent = t('Pick something in the article to start a clip.', '点选文章里的内容，就会出现在这里。');
+      row.textContent = multi
+        ? t('Click a block to add it here. Click again to remove it.', '点一下选中，再点一下取消。选中的内容会按原文顺序排在这里。')
+        : t('Click a block to copy it right away. Choose “Select multiple” to preview several blocks together.', '点一下就能直接复制。点「多选」可以在这里一起预览选中的内容。');
       preview.append(row);
     }
     updateButtons();
   }
 
-  async function copy(mode) {
+  async function copy(selected, mode = copyMode(selected)) {
+    if (copying || !selected.length) return;
     const version = revision;
-    const blocks = picks.filter(isPicked).map(block);
+    const blocks = selected.map(block);
     copying = true;
     updateButtons();
-    message.textContent = '';
+    message.textContent = t('Copying…', '复制中…');
     try {
       const note = await ReadingCopy.copy(blocks, mode, ReadingLanguage.current);
       if (version === revision) message.textContent = note;
@@ -114,31 +131,29 @@
   }
 
   picks.forEach(element => {
-    element.onclick = () => {
+    element.onclick = event => {
+      if (!multi && !event.shiftKey) return copy([element]);
+      multi = true;
       setPicked(element, !isPicked(element));
       render();
     };
   });
-  $('#restart').onclick = () => {
-    picks.forEach((element, index) => setPicked(element, defaults[index]));
+  function reset(keepMulti) {
+    multi = keepMulti;
+    picks.forEach(element => setPicked(element, false));
     render();
-  };
+  }
+  multiple.onclick = () => reset(!multi);
+  clear.onclick = () => reset(false);
+  $('#restart').onclick = () => reset(false);
   $('#add-title').onclick = () => {
     setPicked($('#heading'), true);
     render();
     preview.scrollTop = 0;
     preview.querySelector('button').focus({preventScroll: true});
   };
-  $('#all').onclick = () => {
-    const select = !picks.some(isPicked);
-    picks.forEach(element => setPicked(element, select));
-    render();
-  };
-  copyClip.onclick = () => {
-    if (!isPicked($('#figure'))) return copy('text');
-    return copy(picks.filter(isPicked).length === 1 ? 'images' : 'mixed');
-  };
-  copyText.onclick = () => copy('text');
+  copyClip.onclick = () => copy(picks.filter(isPicked));
+  copyText.onclick = () => copy(picks.filter(isPicked), 'text');
 
   $('.address').onclick = async () => {
     try {

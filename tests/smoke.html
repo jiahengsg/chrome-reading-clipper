@@ -23,8 +23,18 @@
 <script src="../extension/language.js"></script>
 <script src="../extension/extract/extract.js"></script>
 <script src="../extension/copy.js"></script>
+<script>
+// Exercise the real click handlers without writing to the user's clipboard.
+const writes = [];
+ReadingCopy.copyResult = async (blocks, mode) => {
+  writes.push({text:ReadingCopy.plain(blocks), mode});
+  if (blocks.some(b => b.images.length)) return {complete:false, note:'Image unavailable'};
+  return {complete:true, note:'OK'};
+};
+</script>
 <script src="../extension/panel.js"></script>
 <script>
+(async () => {
 const output = document.querySelector('output');
 const tests = [];
 function check(ok, label) {
@@ -62,7 +72,49 @@ try {
   const ui = document.querySelector('[data-reading-clipper]:not(output)').shadowRoot;
   const button = key => ui.querySelector('[data-action="' + key + '"]');
   function press(key) { button(key).click(); }
+  const hover = el => el.dispatchEvent(new MouseEvent('mouseover', {bubbles:true}));
+  const keypress = key => document.body.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles:true}));
+  const shiftClick = el => el.dispatchEvent(new MouseEvent('click', {bubbles:true, shiftKey:true}));
+  const hovered = () => document.querySelector('[data-rc-hover]');
+  const selected = () => document.querySelectorAll('[data-rc-picked]').length;
+  const figure = document.querySelector('figure');
+  const image = figure.querySelector('img');
+  const quick = () => ui.querySelector('section')?.classList.contains('quick');
+  check(quick() && !selected(), '默认不预选，打开快速复制浮条');
+  image.dispatchEvent(new MouseEvent('mousemove', {bubbles:true}));
+  check(hovered() === image && !selected(), '悬停只描边，不会选中整组');
+  keypress('ArrowUp');
+  check(hovered() === figure, '向上从单图扩大到图和图注');
+  image.dispatchEvent(new MouseEvent('mousemove', {bubbles:true}));
+  check(hovered() === figure, '同一元素内微调鼠标不会重置层级');
+  keypress('ArrowUp');
+  keypress('ArrowUp');
+  check(hovered() === document.querySelector('article'), '逐级扩展到文章时停止，不带入外层页面');
+  keypress('ArrowDown');
+  keypress('ArrowDown');
+  check(hovered() === image, '向下缩小回单图');
+  hover(figure.querySelector('figcaption'));
+  check(hovered().localName === 'figcaption', '可单独选择图注');
+  hover(document.querySelector('#sentence a'));
+  check(hovered().localName === 'a', '鼠标移到链接，范围跟随链接');
+  keypress('ArrowUp');
+  check(hovered().id === 'sentence', '嵌套链接可扩大到整段');
+  hover(document.querySelector('pre code'));
+  check(hovered().localName === 'pre', '代码内部默认框住完整代码块');
+  hover(document.querySelector('td'));
+  check(hovered().localName === 'table', '表格内部默认框住整张表');
+  hover(document.querySelector('nav'));
+  check(!hovered(), '导航不参与选择');
+  press('select');
+  check(!quick() && selected() === all.filter(b => b.auto).length, '点选正文才自动选择全文');
   press('clear');
+  check(quick() && !selected(), '清空后回到快速复制');
+  shiftClick(image);
+  check(!quick() && selected() === 1 && image.hasAttribute('data-rc-picked'), 'Shift 单击只选当前图片');
+  figure.click();
+  check(selected() === 1 && figure.hasAttribute('data-rc-picked'), '父子同时选中时只保留新选区');
+  figure.click();
+  check(!selected() && !quick(), '多选中普通点击可取消选中');
   document.querySelector('pre').click();
   document.querySelector('h1').click();
   press('preview');
@@ -82,8 +134,10 @@ try {
   document.querySelector('article').append(chapters);
   press('scan');
   const [, firstLine, lastLine] = chapters.querySelectorAll('p');
+  press('multi');
   lastLine.click();
   firstLine.click();
+  press('preview');
   const lines = () => [...ui.querySelectorAll('.list pre')].map(el=>el.textContent).join('|');
   check(lines()==='第一句|第二句','手动摘句默认不补入其他内容');
   press('headings');
@@ -98,6 +152,8 @@ try {
   excerpt.setEnd(firstLine.firstChild, 3);
   getSelection().addRange(excerpt);
   firstLine.dispatchEvent(new MouseEvent('mouseup', {bubbles: true}));
+  firstLine.click();
+  press('preview');
   press('headings');
   check(lines()==='# 示例标题|## 下一节|### 子标题|一句', '补标题时不补全划选句子');
   const before = lines();
@@ -116,8 +172,24 @@ try {
   }
   try { if (prior == null) localStorage.removeItem(key); } catch {}
   chapters.remove();
-  press('close');
-  check(!document.querySelector('[data-rc-picked],[data-rc-hover],[data-reading-clipper]:not(output)'),'退出后移除标记和面板');
+  press('clear');
+  check(!writes.length, '悬停、多选和拖选不自动写剪贴板');
+  image.click();
+  await Promise.resolve();
+  check(writes.length === 1 && writes[0].mode === 'mixed' && !quick() &&
+    image.hasAttribute('data-rc-picked') && ui.querySelector('output').textContent === 'Image unavailable',
+    '图片没有复制成功时保留选区和重试提示');
+  press('clear');
+  writes.length = 0;
+  const link = document.querySelector('#sentence a');
+  hover(link);
+  keypress('ArrowUp');
+  link.dispatchEvent(new MouseEvent('click', {bubbles:true, cancelable:true}));
+  await Promise.resolve();
+  check(writes.length===1 && writes[0].text==='今天读一篇[技术文章](https://example.org/guide)。',
+    '单击按调整后的范围只复制一次，不打开链接');
+  check(!document.querySelector('[data-rc-picked],[data-rc-hover]') && !ui.querySelector('section') &&
+    !globalThis.dismissReadingClipper, '单击成功后退出并移除标记和面板');
 } catch(e) { check(false,e.message); }
 
 const sample = document.createElement('section');
@@ -139,6 +211,13 @@ try {
     '自动选择保留推广两侧的正文和讨论广告的句子');
   check(!/限时推广|左栏推荐|右栏推荐/.test(auto), '自动选择跳过推广和左右侧栏');
 
+  const partOnly = ReadingCopy.plain(ReadingExtract.within(sample));
+  check(partOnly.startsWith('## 阅读统计') && partOnly.includes('print(value)') &&
+    !/示例标题|限时推广|左栏推荐|右栏推荐|隐藏提示|章节导航/.test(partOnly),
+    '选整节时只处理节内正文，跳过广告、导航、隐藏文字和两侧推荐');
+  check(ReadingCopy.plain(ReadingExtract.within(sample.querySelector('aside p'))) === '左栏推荐',
+    '单独选中侧栏时保留用户明确选择的内容');
+  check(!ReadingExtract.targets(sample.querySelector('.sponsored-content p')).length, '广告不触发选择框');
   const range = document.createRange();
   const img = sample.querySelector('img');
   function readWithImage(src, label) {
@@ -178,5 +257,6 @@ try {
 } catch(e) { check(false,e.message); }
 finally { sample.remove(); }
 document.title = tests.some(t=>t.startsWith('✗'))?'检查未通过':'摘读 · 通过 '+tests.length+' 项检查';
+})();
 </script>
 </html>

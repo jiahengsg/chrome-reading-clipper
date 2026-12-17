@@ -84,7 +84,8 @@ with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as z:
         if file.is_file() and file.suffix in ('.png', '.js', '.json'):
             z.write(file, file.relative_to(project))
     for name in ('try.html', 'README.md', 'README.zh-CN.md', 'LICENSE',
-                 'docs/clipper.png', 'docs/clipper-en.png', 'docs/verification.md',
+                 'docs/clipper.png', 'docs/clipper-en.png', 'docs/quick-copy.png',
+                 'docs/quick-copy-en.png', 'docs/verification.md',
                  'site/index.html', 'site/style.css', 'site/demo.js', 'site/copy.js',
                  'site/language.js', 'site/assets/icon.png', 'site/assets/kingfisher.webp',
                  'site/assets/mountains.webp', 'site/assets/newsreader.woff2',

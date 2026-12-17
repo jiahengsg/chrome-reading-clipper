@@ -5,8 +5,8 @@
     return;
   }
 
-  const {collect, fromRange} = globalThis.ReadingExtract;
-  const {copy, plain} = globalThis.ReadingCopy;
+  const {collect, fromRange, targets, within} = globalThis.ReadingExtract;
+  const {copyResult, plain} = globalThis.ReadingCopy;
   const startingRange = selectedRange();
   const language = globalThis.ReadingLanguage;
   if (language.ready) await language.ready;
@@ -23,7 +23,8 @@
       box-shadow: -5px 0 #0f9574, inset 0 0 0 100vmax #40c99c12 !important;
     }
     [data-rc-hover], [data-rc-hover] * {cursor: pointer !important}
-    [data-rc-hover] { outline: 2px solid #158567 !important; outline-offset: 3px !important }
+    [data-rc-hover] { outline: 2px solid #158567 !important; outline-offset: 2px !important;
+      box-shadow: inset 0 0 0 100vmax #28b28a10 !important }
     [data-rc-picked][data-rc-hover] { outline-color: #d27e32 !important }
     ::highlight(reading-clipper-selection) { background: #ffe39e; color:#302b1a }
   `);
@@ -79,6 +80,18 @@
     .sub button {flex:1 0 auto;border:1px solid #dbe4e0}
     output {margin:10px 17px 15px;font-size:12px;color:#587068;display:block;min-height:18px}
     output[data-notice] {color:#0b604e;font-weight:500}
+    .quick {width:min(344px, 100vw - 32px);border-radius:15px}
+    .quick header {padding:9px 10px 5px 13px}
+    .quick strong {font-size:15px}
+    .quick .row {margin:2px 12px 12px;display:flex;align-items:center;gap:6px}
+    .quick .row button {padding:6px 7px;flex:none;font-size:12px;font-weight:550;color:#115d50}
+    .quick .row svg {display:none}
+    .quick .scope {margin-left:auto;font-size:12px;color:#4b6862}
+    .quick .scope b {margin-right:4px;color:#116654;font-size:14px}
+    .quick .meta,.quick .help,.quick .main,.quick .sub,.quick .list,.quick .extra,
+    .quick output:not([data-notice]),section:not(.quick) .quick-only {display:none}
+    .toast {background:#105c4e;color:white;font:14px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;
+      padding:12px 18px;border-radius:13px;box-shadow:0 5px 24px #12382520;max-width:min(344px,90vw)}
     .compact {width:fit-content;max-width:calc(100vw - 32px);border-radius:14px}
     .compact strong {display:none}
     @media (max-width:385px) {
@@ -86,6 +99,9 @@
       strong {font-size:15px}
       .row {display:grid;grid-template-columns:1fr 1fr}
       .meta {margin-inline:10px}
+    }
+    @media (max-width:375px) {
+      .quick:lang(en) .scope span {display:none}
     }
     @media (max-width:340px) {
       header>svg {display:none}
@@ -130,6 +146,7 @@
     expand: ['Expand panel', '展开面板'],
     close: ['Close Reading Clipper (Esc)', '退出摘读 (Esc)'],
     select: ['Select article', '选正文'],
+    multi: ['Select multiple', '多选'],
     headings: ['Add headings', '补标题'],
     scan: ['Rescan', '重新识别'],
     clear: ['Clear', '清空'],
@@ -174,13 +191,29 @@
     fold.querySelector('path').setAttribute('d',paths[small ? 'expand' : 'shrink']);
     mini.hidden = !small;
   },'shrink','icon');
+  fold.classList.add('extra');
   mini.hidden = true;
   button(head,'close',close,'close','icon');
   const row = make(panel,'div','row');
-  button(row,'select',()=>scan(true),'select');
+  const multi = button(row,'multi',()=>{ multiple = true; render(); },null,'quick-only');
+  const shortcut = make(multi,'b',null,'⇧');
+  shortcut.setAttribute('aria-hidden','true');
+  multi.prepend(shortcut);
+  const select = button(row,'select',selectArticle,'select');
+  const scope = make(row,'div','scope quick-only');
+  make(scope,'b',null,'↑↓');
+  const scopeName = make(scope,'span');
   const addTitles = button(row,'headings',addHeadings);
-  const rescan = button(row,'scan',()=>scan(false),'scan');
-  const clear = button(row,'clear',()=>{ picked.clear(); render(); },null,'clear');
+  const rescan = button(row,'scan',()=>refresh(true),'scan');
+  const clear = button(row,'clear',()=>{
+    picked.clear();
+    multiple = false;
+    list.hidden = true;
+    preview.setAttribute('aria-expanded','false');
+    preview.querySelector('path').setAttribute('d',paths.down);
+    render();
+  },null,'clear');
+  for (const action of [addTitles,rescan,clear]) action.classList.add('extra');
   const hint = make(panel,'p','help');
   const meta = make(panel,'div','meta');
   const count = make(meta,'b');
@@ -204,28 +237,31 @@
 
   function translate() {
     panel.lang = language.current;
-    brand.textContent = t('Reading Clipper','摘读');
-    panel.setAttribute('aria-label',brand.textContent);
+    panel.setAttribute('aria-label',t('Reading Clipper','摘读'));
+    brand.title = t('Reading Clipper','摘读');
     panel.querySelectorAll('button').forEach(btn => label(btn, btn.dataset.action));
     if (panel.classList.contains('compact')) label(fold,'expand');
     addTitles.title = t('Add the section headings for your selection', '补标题 · 加入所选正文的上级标题');
     rescan.title = t('Find new content and keep your selection', '重新识别新加载的内容，保留已选段落');
-    hint.textContent = t('Click a block or drag across a sentence. Add headings to keep the section titles.',
-      '点击选整段，拖选摘几句。点「补标题」带上章节。');
+    multi.title = t('Shift + click to start selecting multiple items', '按住 Shift 点击，开始多选');
+    scope.title = t('Hover, then press ↑ to expand or ↓ to narrow the selection', '悬停时按 ↑ 扩大范围，按 ↓ 缩小');
+    hint.textContent = t('Click to add or remove. Drag to pick text. Use ↑ ↓ to adjust the scope.',
+      '单击增删，拖选摘句。按 ↑ 扩大范围，按 ↓ 缩小。');
   }
 
   async function switchLanguage() {
     const save = language.set(t('zh-CN', 'en'));
     translate();
     // Only generated labels change. The page and the selection stay intact.
-    scan(false, true);
+    refresh(false);
     try { await save; }
     catch { message(t('Could not save the language for next time.', '未能保存这次语言选择。')); }
   }
 
   const picked = new Set();
-  let blocks = new Map();
-  let hover, busy = false;
+  const marked = new Set();
+  let multiple = false, busy = false;
+  let hover, origin, chain = [], depth = 0;
 
   function selectedRange() {
     const selection = getSelection();
@@ -235,36 +271,54 @@
     return r.cloneRange();
   }
 
-  function scan(reset, languageChanged = false) {
-    const all = collect();
-    blocks = new Map(all.map(b=>[b.el,b]));
-    const previous = [...picked];
-    previous.forEach(b=>b.el?.removeAttribute('data-rc-picked'));
+  // Selecting a container is a single choice. Keep its parts in order so
+  // that each embedded image stays next to the right paragraph on copy.
+  function itemFor(el) {
+    const parts = within(el);
+    if (!parts.length) return;
+    return {el, parts, markdown: plain(parts), images: parts.flatMap(b => b.images)};
+  }
+
+  function selectArticle() {
+    const article = collect().filter(b => b.auto);
+    if (!article.length) {
+      message(t('No article found. Pick a block instead.', '没找到正文，请手动点选。'));
+      return;
+    }
+    multiple = true;
     picked.clear();
-    if (reset) {
-      for (const b of all) if (b.auto) picked.add(b);
-    } else {
-      for (const old of previous) {
-        const current = old.range ? old : blocks.get(old.el);
-        if (languageChanged && old.range && old.images.length) {
-          const images = [];
-          const markdown = fromRange(old.range, images);
-          picked.add({range: old.range, markdown, images});
-        } else if (current) picked.add(current);
+    article.forEach(b => picked.add(b));
+    render();
+  }
+
+  function refresh(announce) {
+    const previous = [...picked];
+    const blocks = previous.some(b => b.el && !b.parts)
+      ? new Map(collect().map(b => [b.el,b])) : null;
+    picked.clear();
+    for (const old of previous) {
+      if (old.range) {
+        const images = [];
+        const markdown = fromRange(old.range, images);
+        if (markdown.trim()) picked.add({range: old.range, markdown, images});
+      } else if (old.el.isConnected) {
+        const next = old.parts ? itemFor(old.el) : blocks.get(old.el);
+        if (next) picked.add(next);
       }
     }
-    render(reset || languageChanged ? '' : t('Rescanned. Click new content to add it.', '已重新识别页面，点击新段落即可加入。'));
+    render(announce ? t('Selection refreshed. Click to add more.', '已重新识别，点选即可加入。') : '');
   }
 
   // Walk the main article once, keeping just the current section's ancestors.
   // Added headings are regular picks so the user can remove any of them.
   function addHeadings() {
-    const ranges = [...picked].filter(b => b.range).map(b => b.range);
+    const selected = [...picked];
     const trail = [];
     const before = picked.size;
-    for (const block of blocks.values()) {
+    for (const block of collect()) {
       if (!block.auto) continue;
-      const included = picked.has(block) || ranges.some(r => r.intersectsNode(block.el));
+      const included = selected.some(b => b.range ? b.range.intersectsNode(block.el)
+        : b.el.contains(block.el) || block.el.contains(b.el));
       const {level} = block;
       if (level) {
         while (trail.length && trail.at(-1).level >= level) trail.pop();
@@ -291,9 +345,17 @@
     status.toggleAttribute('data-notice',!!value);
   }
   function render(note) {
+    panel.classList.toggle('quick',!multiple);
+    brand.textContent = multiple ? t('Reading Clipper','摘读') : t('Click to copy','单击复制');
+    updateScope();
     const selected = ordered();
     const n = selected.reduce((sum,b)=>sum+b.images.length,0);
-    for (const b of blocks.values()) b.el.toggleAttribute('data-rc-picked',picked.has(b));
+    for (const el of marked) el.removeAttribute('data-rc-picked');
+    marked.clear();
+    for (const {el} of selected) if (el) {
+      el.setAttribute('data-rc-picked','');
+      marked.add(el);
+    }
     if (CSS.highlights) {
       const highlight = new Highlight();
       selected.forEach(b=>{ if (b.range) highlight.add(b.range); });
@@ -306,8 +368,7 @@
       ' · ' + number(n) + t(n === 1 ? ' image' : ' images', ' 图');
     label(mixed, n ? 'mixed' : 'copy');
     label(preview, list.hidden ? 'preview' : 'hide');
-    switcher.disabled = busy;
-    clear.disabled = !selected.length;
+    switcher.disabled = select.disabled = multi.disabled = clear.disabled = rescan.disabled = busy;
     addTitles.disabled = text.disabled = mixed.disabled = busy || !selected.length;
     images.disabled = busy || !n;
     sub.hidden = !n;
@@ -318,29 +379,49 @@
       for (const block of selected) {
         const item = make(list,'div','line');
         make(item,'pre','',block.markdown).dir = 'auto';
-        button(item,'remove',()=>{picked.delete(block); render();},'close','icon');
+        button(item,'remove',()=>{picked.delete(block); render();},'close','icon').disabled = busy;
       }
     }
     message(note);
   }
 
-  async function write(mode) {
-    if (busy || !picked.size) return;
+  async function write(mode, quickPick) {
+    if (busy || (!quickPick && !picked.size)) return;
+    const selection = (quickPick ? [quickPick] : ordered()).flatMap(b => b.parts || [b]);
     busy = true;
-    const selection = ordered();
-    render(mode === 'text' ? t('Copying…','正在复制…') : t('Copying… Keep this tab open.', '正在准备内容，请保持当前标签页打开。'));
-    let note;
-    try { note = await copy(selection,mode); }
-    catch { note = t('Copy failed. Keep this tab active and retry, or copy text separately.', '复制失败，请保持本页在前台重试，或单独复制文字。'); }
+    render(t('Copying… Keep this tab open.', '正在复制，请保持当前标签页打开。'));
+    let result;
+    try { result = await copyResult(selection,mode); }
+    catch {
+      result = {complete:false, note:t('Copy failed. Keep this tab active and try again.',
+        '复制失败，请保持本页在前台重试。')};
+    }
     busy = false;
-    if (!signal.aborted) render(note);
+    if (signal.aborted) return;
+    if (quickPick) {
+      if (result.complete) {
+        close();
+        panel.remove();
+        host.dataset.readingClipper = "notice";
+        const toast = make(root,'div','toast',result.note);
+        toast.setAttribute('role','status');
+        host.style.setProperty('pointer-events','none','important');
+        document.documentElement.append(host);
+        setTimeout(()=>host.remove(),2200);
+        return;
+      }
+      // Keep the original selection for a retry, even if only one image failed.
+      multiple = true;
+      picked.add(quickPick);
+    }
+    render(result.note);
   }
 
   function addRange(range) {
     const images = [];
     const markdown = fromRange(range, images);
     if (!markdown.trim()) return false;
-    // Selecting part of an auto-picked paragraph replaces that paragraph.
+    // A passage replaces any overlapping selections.
     for (const b of picked) {
       const overlaps = b.range
         ? range.compareBoundaryPoints(Range.END_TO_START,b.range) < 0 &&
@@ -348,24 +429,50 @@
         : range.intersectsNode(b.el);
       if (overlaps) picked.delete(b);
     }
+    multiple = true;
     picked.add({range, markdown, images});
     getSelection().removeAllRanges();
     render(t('Selection added. You can remove it in Preview.', '已摘取划选文字。可在预览中移除。'));
     return true;
   }
 
-  function targetBlock(event) {
-    if (event.target === host || event.altKey || event.ctrlKey || event.metaKey) return;
-    for (const el of event.composedPath()) {
-      if (el.isContentEditable || el.matches?.('button,input,textarea,select,[role=button]')) return;
-      if (blocks.has(el)) return blocks.get(el);
-    }
+  const names = {
+    article:['Article','文章'], main:['Main','正文'], section:['Section','章节'], p:['Paragraph','段落'],
+    pre:['Code','代码'], img:['Image','图片'], figure:['Figure','图文'], figcaption:['Caption','图注'],
+    a:['Link','链接'], li:['Item','列表项'], ol:['List','列表'], ul:['List','列表'],
+    blockquote:['Quote','引用'], table:['Table','表格']
+  };
+  function updateScope() {
+    const name = hover && (names[hover.localName] ||
+      (hover.matches('h1,h2,h3,h4,h5,h6,[role=heading]') ? ['Heading','标题'] : ['Block','区块']));
+    scopeName.textContent = name ? t(...name) : t('Scope','范围');
   }
   function setHover(el) {
     if (hover === el) return;
     hover?.removeAttribute('data-rc-hover');
     hover = el;
     hover?.setAttribute('data-rc-hover','');
+    updateScope();
+  }
+  function point(el) {
+    origin = el;
+    chain = el && el !== host ? targets(el) : [];
+    depth = 0;
+    setHover(chain[depth]);
+  }
+  function toggle(item) {
+    for (const old of picked) {
+      if (old.el === item.el) {
+        picked.delete(old);
+        render();
+        return;
+      }
+      // A larger selection supersedes a smaller one, and vice versa.
+      if (old.range ? old.range.intersectsNode(item.el)
+          : old.el.contains(item.el) || item.el.contains(old.el)) picked.delete(old);
+    }
+    picked.add(item);
+    render();
   }
   function on(type,handler) {
     window.addEventListener(type,handler,{capture:true,signal});
@@ -373,7 +480,7 @@
   function close() {
     listeners.abort();
     setHover();
-    for (const b of picked) b.el?.removeAttribute('data-rc-picked');
+    for (const el of marked) el.removeAttribute('data-rc-picked');
     CSS.highlights?.delete('reading-clipper-selection');
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s=>s!==marks);
     host.remove();
@@ -381,30 +488,49 @@
   }
   globalThis.dismissReadingClipper = close;
   document.documentElement.append(host);
-  on('keydown',e=>{ if (e.key==='Escape') close(); });
-  on('mouseover',e=>setHover(targetBlock(e)?.el));
+  on('keydown',e=>{
+    if (e.key === 'Escape') { close(); return; }
+    if (!hover || busy || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        e.target.isContentEditable || e.target.matches?.('input,textarea,select')) return;
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    depth = Math.max(0,Math.min(chain.length-1,depth + (e.key === 'ArrowUp' ? 1 : -1)));
+    setHover(chain[depth]);
+  });
+  on('mouseover', e=>point(e.target));
+  // A keyboard launch can start with the pointer already inside a paragraph.
+  on('mousemove', e=>{ if (e.target !== origin) point(e.target); });
+  on('mouseout', e=>{ if (!e.relatedTarget) point(); });
   on('pagehide',close);
   let dragged = false;
-  on('mousedown',()=>{dragged=false;});
+  on('mousedown',e=>{
+    dragged = false;
+    if (e.target !== origin) point(e.target);
+    if (hover && e.shiftKey && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
+  });
   on('mouseup',e=>{
-    if (e.button || e.target===host || e.target.isContentEditable || e.ctrlKey || e.metaKey) return;
+    if (busy || e.button || e.target===host || e.target.isContentEditable ||
+        e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     const range = selectedRange();
     if (range) dragged = addRange(range);
   });
   on('click',e=>{
-    if (e.target===host) return;
-    const b = targetBlock(e);
-    if (!b && !dragged) return;
+    if (e.target===host || e.altKey || e.ctrlKey || e.metaKey || e.button) return;
+    if (e.target !== origin) point(e.target);
+    if (!hover && !dragged) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (dragged) { dragged=false; return; }
-    if (!picked.delete(b)) {
-      for (const other of picked) if (other.range?.intersectsNode(b.el)) picked.delete(other);
-      picked.add(b);
+    if (dragged || busy) { dragged=false; return; }
+    const item = itemFor(hover);
+    if (!item) {
+      message(t('Nothing to copy here. Try another block.', '这里没有可复制的内容，请换一块。'));
+      return;
     }
-    render();
+    if (!multiple && !e.shiftKey) return write('mixed',item);
+    multiple = true;
+    toggle(item);
   });
   translate();
-  scan(!startingRange);
-  if (startingRange && !addRange(startingRange)) scan(true);
+  if (!startingRange || !addRange(startingRange)) render();
 })();

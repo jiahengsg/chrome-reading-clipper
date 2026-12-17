@@ -87,7 +87,7 @@
     } finally { input.remove(); }
   }
 
-  async function copy(blocks, mode, language = globalThis.ReadingLanguage?.current) {
+  async function copyResult(blocks, mode, language = globalThis.ReadingLanguage?.current) {
     const zh = language === 'zh-CN';
     const text = plain(blocks);
     const pictures = blocks.flatMap(b => b.images);
@@ -97,13 +97,13 @@
       : (zh ? '已复制文字。' : 'Copied text.');
     if (mode === 'text' || !pictures.length) {
       await textOnly(text);
-      return textNotice;
+      return {complete: true, note: textNotice};
     }
     if (!navigator.clipboard?.write) {
       const warning = zh ? '此页不支持复制图片，请在 HTTPS 网页使用。' : 'Use an HTTPS page to copy images.';
-      if (mode === 'images') return warning;
+      if (mode === 'images') return {complete: false, note: warning};
       await textOnly(text);
-      return textNotice + (zh ? '' : ' ') + warning;
+      return {complete: false, note: textNotice + (zh ? '' : ' ') + warning};
     }
     // Bound the amount of decoded image data kept in memory on very long posts.
     const images = [];
@@ -121,9 +121,9 @@
     const missing = pictures.length - images.length;
     if (!images.length) {
       const warning = zh ? '图片无法读取，可试试右键复制原图。' : 'Image unavailable. Try right-clicking the original to copy it.';
-      if (mode === 'images') return warning;
+      if (mode === 'images') return {complete: false, note: warning};
       await textOnly(text);
-      return textNotice + (zh ? '' : ' ') + warning;
+      return {complete: false, note: textNotice + (zh ? '' : ' ') + warning};
     }
     const data = {'image/png': await asPNG(sheet(images, zh))};
     if (mode === 'mixed') {
@@ -144,13 +144,17 @@
       const label = mode === 'mixed' ? 'Copied text and ' : 'Copied ';
       const note = missing ? ` ${missing} skipped. Try a smaller batch.` :
         mode === 'mixed' ? ' Check that both appear when you paste.' : '';
-      return label + count + (count === 1 ? ' image.' : ' images in one PNG.') + note;
+      return {complete: !missing, note: label + count + (count === 1 ? ' image.' : ' images in one PNG.') + note};
     }
     const label = mode === 'mixed' ? '已复制文字和 ' : '已复制 ';
     const note = missing ? '，另有 ' + missing + ' 张未复制，可分批选择或右键复制原图。'
       : mode === 'mixed' ? '。粘贴后若缺图或文字，可单独补复制。' : '。';
-    return label + images.length + ' 张图' + (images.length > 1 ? '（PNG 已拼合）' : '') + note;
+    return {complete: !missing, note: label + images.length + ' 张图' + (images.length > 1 ? '（PNG 已拼合）' : '') + note};
   }
 
-  globalThis.ReadingCopy = {plain, copy};
+  async function copy(...args) {
+    return (await copyResult(...args)).note;
+  }
+
+  globalThis.ReadingCopy = {plain, copy, copyResult};
 })();

@@ -12,6 +12,7 @@
   font-display: swap;
 }
 :root {
+  color-scheme: light;
   --paper: #fbfaf6;
   --ink: #182c27;
   --quiet: #51635d;
@@ -101,16 +102,21 @@ h2:lang(zh-CN) { font-size: clamp(31px, 3.5vw, 42px); letter-spacing: 0; line-he
 .quiet { color: var(--teal); font-size: 14px; font-weight: 550; gap: 6px; min-height: 32px; flex-shrink: 0 }
 .quiet:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px }
 .stage { background: #d8e5dc; border-radius: 26px; padding: 38px; box-shadow: inset 0 0 0 1px #1e543914 }
-.window { border-radius: 14px; overflow: hidden; background: white; box-shadow: 0 16px 35px -14px #0f3c3038, 0 2px 8px #0f3c3015, 0 0 0 1px #24544016 }
-.bar { background: #f6f7f4; color: var(--quiet); font-weight: 500; line-height: 40px; position: relative; border-bottom: 1px solid #e5e9e4; text-align: center; font-size: 13px }
-.dots { position: absolute; left: 19px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: #de8b70; box-shadow: 17px 0 #e9b561, 34px 0 #77a38b }
+.window { border-radius: 14px; overflow: clip; background: white; box-shadow: 0 16px 35px -14px #0f3c3038, 0 2px 8px #0f3c3015, 0 0 0 1px #24544016 }
+.bar { display: flex; align-items: center; gap: 12px; padding: 8px 16px 8px 19px; background: #f6f7f4; color: var(--quiet); font-weight: 500; border-bottom: 1px solid #e5e9e4; font-size: 13px }
+.dots { margin-right: 42px; width: 10px; height: 10px; border-radius: 50%; background: #de8b70; box-shadow: 17px 0 #e9b561, 34px 0 #77a38b }
+#multiple { margin-left: auto; flex-shrink: 0; min-height: 34px; padding: 0 15px; font-size: 14px; color: var(--teal) }
+#multiple[aria-pressed=true] { color: white; background: var(--teal); border-color: var(--teal) }
+#multiple[aria-pressed=true]::before { content: "✓" }
 .spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(286px, 34%) }
 article { padding: 36px 46px 42px; font: 17px/1.52 var(--reading); color: #292f2b }
 article > * + * { margin-top: 15px }
 h3 { font-size: clamp(26px, 2.5vw, 33px); line-height: 1.08; letter-spacing: -.025em }
 .pick { display: block; position: relative; width: 100%; text-align: left; border-radius: 4px; letter-spacing: inherit; user-select: none }
 .pick::before { position: absolute; content: ""; inset: -5px -7px; border: 1.5px solid transparent; border-radius: 7px; pointer-events: none }
-.pick:hover::before { border-color: #97b9ac; border-style: dashed }
+@media (hover: hover) {
+  .pick:hover::before { border-color: #578f80; border-style: dashed }
+}
 .pick[aria-pressed=true]::before { border-color: #297968; border-style: solid; background: #16725b0b }
 .pick[aria-pressed=true]::after {
   position: absolute; content: "✓"; border-radius: 50%; color: white; background: var(--teal);
@@ -137,7 +143,8 @@ aside { border-left: 1px solid var(--line); padding: 25px 23px 12px; display: fl
 #copy-clip { width: 100%; min-height: 44px; font-size: 15px; padding: 0 12px; border-radius: 10px }
 #copy-text { margin: 3px auto 0; font-size: 13px }
 .quiet[hidden] { display: none }
-#result { font-size: 13px; color: var(--teal); text-align: center; line-height: 1.4; min-height: 1.4em; margin: 5px 0 0 }
+#result { position: sticky; bottom: 0; font-size: 14px; font-weight: 550; color: var(--teal); text-align: center; line-height: 1.45; background: #e9f3eb }
+#result:not(:empty) { padding: 10px 16px; border-top: 1px solid var(--line) }
 .info { display: grid; grid-template-columns: 43% 1fr; gap: 5%; margin-top: 90px; padding: 68px 0 0; border-top: 1px solid var(--line) }
 .info p { max-width: 39em; line-height: 1.65; overflow-wrap: anywhere }
 #install > div p { max-width: 325px; margin: 12px 0 26px }
@@ -199,14 +206,17 @@ footer .brand { margin-right: auto; font-size: 15px }
   .stage { padding: 10px; border-radius: 20px }
   .window { border-radius: 12px }
   .spread, .info { display: block }
-  .bar { line-height: 34px }
-  .dots { top: 13px; left: 13px; height: 8px; width: 8px; box-shadow: 13px 0 #e9b561, 26px 0 #77a38b }
+  .bar { padding: 7px 12px; gap: 8px; text-wrap: balance }
+  .dots { display: none }
+  #multiple { min-height: 44px; padding-inline: 12px; gap: 5px }
   article { padding: 27px 23px 25px; font-size: 16px }
   :lang(zh-CN):is(.section-head p, article p .pick, #preview span, .info p, summary, #result) { text-wrap: balance }
   aside { border-left: 0; border-top: 1px solid var(--line); padding: 20px 22px 10px }
   #preview { order: 1; max-height: 210px; margin: 0 }
   .panel-actions { margin: 5px 0 10px }
-  #result:empty { display: none }
+  .summary .quiet, #copy-text { min-height: 40px }
+  #preview button { width: 36px; line-height: 36px }
+  #preview li { align-items: center }
   #preview li img { width: 65% }
   .info { margin-top: 58px; padding-top: 46px }
   .steps, .questions { margin-top: 32px }

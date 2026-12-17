@@ -487,7 +487,7 @@ function toggleClipper() {
     "[role=navigation]", "[role=contentinfo]", "[role=button]", "[role=toolbar]",
     "[role=menu]", "[role=dialog]", "[role=search]", "[role=textbox]",
     ".site-header", ".site-nav", ".navbar", ".breadcrumb", ".breadcrumbs",
-    ".navheader", ".navfooter", ".pg-shout-box", "#docComments", ".votelinks", ".votearrow",
+    ".navheader", ".navfooter", ".pg-shout-box", ".votelinks", ".votearrow",
     ".ad", ".ads", ".advert", ".advertisement", ".adsbygoogle", "[data-ad-slot]",
     ".ad-container", ".ad-wrapper", ".ad-unit", "[data-ad-unit]", "[data-ad-client]",
     ".sponsored-content", ".sponsored-links", '[aria-label="Advertisement" i]', '[aria-label="广告"]',
@@ -496,7 +496,7 @@ function toggleClipper() {
   const manual = [
     "aside", "[role=complementary]", ".sidebar", "#sidebar", ".related-posts",
     ".article-footer", ".translation-banner", ".asset-footer",
-    "#comments", ".comments", ".comments-area", ".comment", ".comment-list", ".comment-body",
+    "#docComments", "#comments", ".comments", ".comments-area", ".comment", ".comment-list", ".comment-body",
     "[id^=comment-]", "[itemprop=comment]", ".comtr", ".replies", ".reply", ".reactions"
   ].join(",");
   const article = "article, [role=article]";
@@ -505,22 +505,57 @@ function toggleClipper() {
   const heading = "h1,h2,h3,h4,h5,h6,[role=heading]";
   const math = ".katex-display, .katex, mjx-container, .MathJax, math";
   const unit = `p,pre,blockquote,figure,ul,ol,table,img,a,${heading},${math}`;
+  const defaultIgnore = ignore + ",#docComments";
+  const pickIgnore = ignore + ",[role=checkbox],[role=switch],[role=radio],[role=combobox],option";
+  const target = `${unit},figcaption,li,section,aside,${article},${content},${main},[role=img],.commtext`;
 
-  function excluded(el) {
-    if (el.matches(ignore)) return true;
+  function excluded(el, filter = defaultIgnore) {
+    if (el.matches(filter)) return true;
     const style = getComputedStyle(el);
     return style.display === "none" || style.visibility === "hidden" ||
       style.visibility === "collapse" || style.contentVisibility === "hidden";
   }
 
-  function hiddenBranch(el) {
-    for (; el; el = el.parentElement) if (excluded(el)) return true;
+  function hiddenBranch(el, filter) {
+    for (; el; el = el.parentElement) if (excluded(el, filter)) return true;
     return false;
   }
 
-  function children(el) {
+  function children(el, filter) {
     return Array.from(el.childNodes).filter(n =>
-      n.nodeType === 3 || (n.nodeType === 1 && !excluded(n)));
+      n.nodeType === 3 || (n.nodeType === 1 && !excluded(n, filter)));
+  }
+
+  function targets(el) {
+    if (el?.nodeType !== 1) return [];
+    // The visible glyphs can be aria-hidden or SVG inside an accessible formula.
+    let mathRoot = el.closest(math);
+    while (mathRoot) {
+      el = mathRoot;
+      mathRoot = el.parentElement?.closest(math);
+    }
+    const result = [];
+    let reachedBoundary = false;
+    for (; el; el = el.parentElement) {
+      if (excluded(el, pickIgnore)) return [];
+      if (reachedBoundary || el.matches("body,html")) continue;
+      // Don't inspect table descendants on pointer moves. Known layout tables
+      // should leave their articles and individual comments selectable.
+      if (el.localName === "table" && (el.matches("[role=presentation],[role=none],#hnmain") ||
+          el.closest(".comment-tree,.fatitem"))) continue;
+      if (el.matches("pre,table")) result.length = 0;
+      if (!el.matches(target)) {
+        if (el.localName !== "div" || !el.firstChild) continue;
+        // A div wrapping just the previous target adds no selection level.
+        if (result.length && el.firstElementChild === el.lastElementChild &&
+            !Array.prototype.some.call(el.childNodes, n => n.nodeType === 3 && /\S/.test(n.data))) continue;
+      }
+      result.push(el);
+      // Stop before page-wide wrappers and unrelated posts. Keep checking
+      // ancestors so a hidden region or ad can still veto the whole chain.
+      reachedBoundary = el.matches(article) || el.matches(main);
+    }
+    return result;
   }
 
   function isBlock(el) {
@@ -600,9 +635,9 @@ function toggleClipper() {
     if (hiddenBranch(el)) return "";
     // A selection inside a highlighted span still belongs to the enclosing pre.
     const wrapper = el?.closest("pre") || el?.closest(heading + ",code");
-    if (wrapper) return render(wrapper, images, range);
+    if (wrapper) return render(wrapper, images, { range });
     if (root.nodeType === 3) return literal(root, range, images);
-    return (el ? render(el, images, range) : contents(root, images, undefined, range)).trim();
+    return (el ? render(el, images, { range }) : contents(root, images, { range })).trim();
   }
 
   // KaTeX and MathJax can include both accessible MathML and visual glyphs.
@@ -643,13 +678,14 @@ function toggleClipper() {
     return fence + pad + value + pad + fence;
   }
 
-  function list(el, images, range) {
+  function list(el, images, options) {
+    const { range, filter } = options;
     let number = el.start;
-    return children(el).filter(n => n.localName === "li").map(li => {
+    return children(el, filter).filter(n => n.localName === "li").map(li => {
       if (li.hasAttribute("value")) number = li.value;
       const prefix = el.localName === "ol" ? `${number++}. ` : "- ";
       if (range && !range.intersectsNode(li)) return "";
-      const body = contents(li, images, undefined, range).trim();
+      const body = contents(li, images, options).trim();
       return body ? prefix + body.replace(/\n/g, "\n" + " ".repeat(prefix.length)) : "";
     }).filter(Boolean).join("\n");
   }
@@ -661,11 +697,12 @@ function toggleClipper() {
       el.querySelector("table,article,main,font br");
   }
 
-  function table(el, images) {
-    const caption = el.caption && !excluded(el.caption) ? contents(el.caption, images).trim() : "";
-    const rows = Array.from(el.rows).filter(row => !excluded(row) && !excluded(row.parentElement))
-      .map(row => Array.from(row.cells).filter(cell => !excluded(cell)).map(cell =>
-        contents(cell, images).trim().replace(/\|/g, "\\|").replace(/\n+/g, "<br>")))
+  function table(el, images, filter) {
+    const options = { filter };
+    const caption = el.caption && !excluded(el.caption, filter) ? contents(el.caption, images, options).trim() : "";
+    const rows = Array.from(el.rows).filter(row => !excluded(row, filter) && !excluded(row.parentElement, filter))
+      .map(row => Array.from(row.cells).filter(cell => !excluded(cell, filter)).map(cell =>
+        contents(cell, images, options).trim().replace(/\|/g, "\\|").replace(/\n+/g, "<br>")))
       .filter(row => row.length);
     const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
     if (!width) return caption;
@@ -677,7 +714,8 @@ function toggleClipper() {
     return [caption, lines.join("\n")].filter(Boolean).join("\n\n");
   }
 
-  function contents(el, images, nodes = children(el), range) {
+  function contents(el, images, options, nodes = children(el, options.filter)) {
+    const { range } = options;
     let result = "";
     let afterBlock = false;
     for (const child of nodes) {
@@ -687,7 +725,7 @@ function toggleClipper() {
         continue;
       }
       const text = child.nodeType === 3;
-      const value = text ? textValue(child, range).replace(/[\t\r\n ]+/g, " ") : render(child, images, range);
+      const value = text ? textValue(child, range).replace(/[\t\r\n ]+/g, " ") : render(child, images, options);
       if (!value) continue;
       const block = !text && isBlock(child);
       if (block || afterBlock) {
@@ -706,7 +744,8 @@ function toggleClipper() {
     return Number.isInteger(level) && level >= 1 && level <= 6 ? level : 2;
   }
 
-  function render(el, images, range) {
+  function render(el, images, options) {
+    const { range } = options;
     // Whole-element renderers can read labels, URLs or cells outside a cut.
     const partial = range && (range.comparePoint(el, 0) !== 0 ||
       range.comparePoint(el, el.childNodes.length) !== 0);
@@ -715,9 +754,9 @@ function toggleClipper() {
     switch (el.localName) {
       case "img": return picture(el, images);
       case "pre": case "code": return code(el, images, range);
-      case "ul": case "ol": return list(el, images, range);
+      case "ul": case "ol": return list(el, images, options);
       case "table":
-        return partial || layoutTable(el) ? contents(el, images, undefined, range) : table(el, images);
+        return partial || layoutTable(el) ? contents(el, images, options) : table(el, images, options.filter);
     }
     if (!partial && el.matches("[role=img]")) {
       // Some diagrams expose alternate SVG objects under a single image role.
@@ -729,7 +768,7 @@ function toggleClipper() {
         return picture(image, images, svg.getAttribute("data"));
       }
     }
-    const raw = contents(el, images, undefined, range);
+    const raw = contents(el, images, options);
     const body = raw.trim();
     if (!body) return "";
     if (el.matches(heading)) return "#".repeat(headingLevel(el)) + " " + body;
@@ -785,13 +824,17 @@ function toggleClipper() {
     }
   }
 
-  function collect() {
+  function scan(root, filter) {
+    const options = { filter };
     const blocks = [];
     function add(el, nodes, prefix = "") {
       const images = [];
-      const markdown = (nodes ? contents(el, images, nodes) : render(el, images)).trim();
+      const markdown = (nodes ? contents(el, images, options, nodes) : render(el, images, options)).trim();
       if (!markdown) return;
-      const block = { el, markdown: prefix + markdown, auto: false, kind: kind(el, images), images };
+      // A mixed inline run shares its parent with other blocks. Don't scan
+      // the entire parent again to classify each run containing images.
+      const type = filter && nodes ? "text" : kind(el, images);
+      const block = { el, markdown: prefix + markdown, auto: false, kind: type, images };
       if (block.kind === "heading") block.level = headingLevel(el);
       blocks.push(block);
     }
@@ -799,39 +842,59 @@ function toggleClipper() {
     function visit(el) {
       if (el.matches("table#hnmain") && el.querySelector(".fatitem,.comment-tree")) {
         for (const item of el.querySelectorAll(".fatitem .titleline, .fatitem .toptext, .comtr .commtext")) {
-          if (hiddenBranch(item)) continue;
+          if (hiddenBranch(item, filter)) continue;
           const author = item.closest(".comtr")?.querySelector('.comhead a[href^="user?id="]');
-          const name = author && !hiddenBranch(author) && literal(author).trim();
+          const name = author && !hiddenBranch(author, filter) && literal(author).trim();
           add(item, null, name ? `**${name}**\n\n` : "");
         }
         return;
       }
       if (el.localName === "table" && /(^|\.)paulgraham\.com$/.test(document.location?.hostname) && el.querySelector("img[usemap]")) {
         const story = el.querySelector("td > img[alt] ~ font");
-        if (story && !hiddenBranch(story)) {
+        if (story && !hiddenBranch(story, filter)) {
           const title = story.parentElement.querySelector("img[alt]");
-          if (!hiddenBranch(title) && title.alt.trim()) {
+          if (!hiddenBranch(title, filter) && title.alt.trim()) {
             blocks.push({ el: title, markdown: "# " + title.alt.trim(), auto: true, kind: "heading", level: 1, images: [] });
           }
           for (let node = story; node; node = node.nextElementSibling) {
-            if (!excluded(node)) visit(node);
+            if (!excluded(node, filter)) visit(node);
           }
           return;
         }
       }
       if (el.localName === "table" && layoutTable(el)) {
         for (const row of el.rows) {
-          if (excluded(row) || excluded(row.parentElement)) continue;
-          for (const cell of row.cells) if (!excluded(cell)) visit(cell);
+          if (excluded(row, filter) || excluded(row.parentElement, filter)) continue;
+          for (const cell of row.cells) if (!excluded(cell, filter)) visit(cell);
         }
         return;
       }
-      if (el.matches("ul,ol") && el.matches(manual)) {
-        children(el).filter(n => n.localName === "li").forEach(visit);
+      if (!filter && el.matches("ul,ol") && el.matches(manual)) {
+        children(el, filter).filter(n => n.localName === "li").forEach(visit);
         return;
       }
-      if (el.matches(unit)) return add(el);
-      const nodes = children(el);
+      if (el.matches(unit) || (filter && el.matches("figcaption,li,[role=img]"))) return add(el);
+      const nodes = children(el, filter);
+      if (filter) {
+        // Keep inline runs together, even when bare text surrounds a heading
+        // or another block. Each node belongs to exactly one run or subtree.
+        let start = 0;
+        function flush(end) {
+          if (start === end) return;
+          const run = nodes.slice(start, end);
+          const parts = run.filter(n => n.nodeType === 1 || n.data.trim());
+          if (parts.length === 1 && parts[0].nodeType === 1) add(parts[0]);
+          else if (parts.length) add(el, run);
+        }
+        nodes.forEach((node, i) => {
+          if (node.nodeType !== 1 || !isBlock(node)) return;
+          flush(i);
+          visit(node);
+          start = i + 1;
+        });
+        flush(nodes.length);
+        return;
+      }
       const elements = nodes.filter(n => n.nodeType === 1);
       const ownText = nodes.some(n => n.nodeType === 3 && n.data.trim());
       const hasBlocks = elements.some(isBlock);
@@ -852,12 +915,24 @@ function toggleClipper() {
       }
       add(el);
     }
-    if (document.body && !excluded(document.documentElement) && !excluded(document.body)) visit(document.body);
+    visit(root);
+    return blocks;
+  }
+
+  function collect() {
+    if (!document.body || excluded(document.documentElement) || excluded(document.body)) return [];
+    const blocks = scan(document.body);
     markBody(blocks);
     return blocks;
   }
 
-  globalThis.ReadingExtract = { collect, fromRange };
+  function within(el) {
+    if (el?.nodeType !== 1 || el.matches("body,html") || hiddenBranch(el, pickIgnore)) return [];
+    // A comment or sidebar is included only when explicitly targeted inside it.
+    return scan(el, el.closest(manual) ? pickIgnore : pickIgnore + "," + manual);
+  }
+
+  globalThis.ReadingExtract = { collect, fromRange, targets, within };
 })();
 
 (() => {
@@ -949,7 +1024,7 @@ function toggleClipper() {
     } finally { input.remove(); }
   }
 
-  async function copy(blocks, mode, language = globalThis.ReadingLanguage?.current) {
+  async function copyResult(blocks, mode, language = globalThis.ReadingLanguage?.current) {
     const zh = language === 'zh-CN';
     const text = plain(blocks);
     const pictures = blocks.flatMap(b => b.images);
@@ -959,13 +1034,13 @@ function toggleClipper() {
       : (zh ? '已复制文字。' : 'Copied text.');
     if (mode === 'text' || !pictures.length) {
       await textOnly(text);
-      return textNotice;
+      return {complete: true, note: textNotice};
     }
     if (!navigator.clipboard?.write) {
       const warning = zh ? '此页不支持复制图片，请在 HTTPS 网页使用。' : 'Use an HTTPS page to copy images.';
-      if (mode === 'images') return warning;
+      if (mode === 'images') return {complete: false, note: warning};
       await textOnly(text);
-      return textNotice + (zh ? '' : ' ') + warning;
+      return {complete: false, note: textNotice + (zh ? '' : ' ') + warning};
     }
     // Bound the amount of decoded image data kept in memory on very long posts.
     const images = [];
@@ -983,9 +1058,9 @@ function toggleClipper() {
     const missing = pictures.length - images.length;
     if (!images.length) {
       const warning = zh ? '图片无法读取，可试试右键复制原图。' : 'Image unavailable. Try right-clicking the original to copy it.';
-      if (mode === 'images') return warning;
+      if (mode === 'images') return {complete: false, note: warning};
       await textOnly(text);
-      return textNotice + (zh ? '' : ' ') + warning;
+      return {complete: false, note: textNotice + (zh ? '' : ' ') + warning};
     }
     const data = {'image/png': await asPNG(sheet(images, zh))};
     if (mode === 'mixed') {
@@ -1006,15 +1081,19 @@ function toggleClipper() {
       const label = mode === 'mixed' ? 'Copied text and ' : 'Copied ';
       const note = missing ? ` ${missing} skipped. Try a smaller batch.` :
         mode === 'mixed' ? ' Check that both appear when you paste.' : '';
-      return label + count + (count === 1 ? ' image.' : ' images in one PNG.') + note;
+      return {complete: !missing, note: label + count + (count === 1 ? ' image.' : ' images in one PNG.') + note};
     }
     const label = mode === 'mixed' ? '已复制文字和 ' : '已复制 ';
     const note = missing ? '，另有 ' + missing + ' 张未复制，可分批选择或右键复制原图。'
       : mode === 'mixed' ? '。粘贴后若缺图或文字，可单独补复制。' : '。';
-    return label + images.length + ' 张图' + (images.length > 1 ? '（PNG 已拼合）' : '') + note;
+    return {complete: !missing, note: label + images.length + ' 张图' + (images.length > 1 ? '（PNG 已拼合）' : '') + note};
   }
 
-  globalThis.ReadingCopy = {plain, copy};
+  async function copy(...args) {
+    return (await copyResult(...args)).note;
+  }
+
+  globalThis.ReadingCopy = {plain, copy, copyResult};
 })();
 
 (async () => {
@@ -1024,8 +1103,8 @@ function toggleClipper() {
     return;
   }
 
-  const {collect, fromRange} = globalThis.ReadingExtract;
-  const {copy, plain} = globalThis.ReadingCopy;
+  const {collect, fromRange, targets, within} = globalThis.ReadingExtract;
+  const {copyResult, plain} = globalThis.ReadingCopy;
   const startingRange = selectedRange();
   const language = globalThis.ReadingLanguage;
   if (language.ready) await language.ready;
@@ -1042,7 +1121,8 @@ function toggleClipper() {
       box-shadow: -5px 0 #0f9574, inset 0 0 0 100vmax #40c99c12 !important;
     }
     [data-rc-hover], [data-rc-hover] * {cursor: pointer !important}
-    [data-rc-hover] { outline: 2px solid #158567 !important; outline-offset: 3px !important }
+    [data-rc-hover] { outline: 2px solid #158567 !important; outline-offset: 2px !important;
+      box-shadow: inset 0 0 0 100vmax #28b28a10 !important }
     [data-rc-picked][data-rc-hover] { outline-color: #d27e32 !important }
     ::highlight(reading-clipper-selection) { background: #ffe39e; color:#302b1a }
   `);
@@ -1098,6 +1178,18 @@ function toggleClipper() {
     .sub button {flex:1 0 auto;border:1px solid #dbe4e0}
     output {margin:10px 17px 15px;font-size:12px;color:#587068;display:block;min-height:18px}
     output[data-notice] {color:#0b604e;font-weight:500}
+    .quick {width:min(344px, 100vw - 32px);border-radius:15px}
+    .quick header {padding:9px 10px 5px 13px}
+    .quick strong {font-size:15px}
+    .quick .row {margin:2px 12px 12px;display:flex;align-items:center;gap:6px}
+    .quick .row button {padding:6px 7px;flex:none;font-size:12px;font-weight:550;color:#115d50}
+    .quick .row svg {display:none}
+    .quick .scope {margin-left:auto;font-size:12px;color:#4b6862}
+    .quick .scope b {margin-right:4px;color:#116654;font-size:14px}
+    .quick .meta,.quick .help,.quick .main,.quick .sub,.quick .list,.quick .extra,
+    .quick output:not([data-notice]),section:not(.quick) .quick-only {display:none}
+    .toast {background:#105c4e;color:white;font:14px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;
+      padding:12px 18px;border-radius:13px;box-shadow:0 5px 24px #12382520;max-width:min(344px,90vw)}
     .compact {width:fit-content;max-width:calc(100vw - 32px);border-radius:14px}
     .compact strong {display:none}
     @media (max-width:385px) {
@@ -1105,6 +1197,9 @@ function toggleClipper() {
       strong {font-size:15px}
       .row {display:grid;grid-template-columns:1fr 1fr}
       .meta {margin-inline:10px}
+    }
+    @media (max-width:375px) {
+      .quick:lang(en) .scope span {display:none}
     }
     @media (max-width:340px) {
       header>svg {display:none}
@@ -1149,6 +1244,7 @@ function toggleClipper() {
     expand: ['Expand panel', '展开面板'],
     close: ['Close Reading Clipper (Esc)', '退出摘读 (Esc)'],
     select: ['Select article', '选正文'],
+    multi: ['Select multiple', '多选'],
     headings: ['Add headings', '补标题'],
     scan: ['Rescan', '重新识别'],
     clear: ['Clear', '清空'],
@@ -1193,13 +1289,29 @@ function toggleClipper() {
     fold.querySelector('path').setAttribute('d',paths[small ? 'expand' : 'shrink']);
     mini.hidden = !small;
   },'shrink','icon');
+  fold.classList.add('extra');
   mini.hidden = true;
   button(head,'close',close,'close','icon');
   const row = make(panel,'div','row');
-  button(row,'select',()=>scan(true),'select');
+  const multi = button(row,'multi',()=>{ multiple = true; render(); },null,'quick-only');
+  const shortcut = make(multi,'b',null,'⇧');
+  shortcut.setAttribute('aria-hidden','true');
+  multi.prepend(shortcut);
+  const select = button(row,'select',selectArticle,'select');
+  const scope = make(row,'div','scope quick-only');
+  make(scope,'b',null,'↑↓');
+  const scopeName = make(scope,'span');
   const addTitles = button(row,'headings',addHeadings);
-  const rescan = button(row,'scan',()=>scan(false),'scan');
-  const clear = button(row,'clear',()=>{ picked.clear(); render(); },null,'clear');
+  const rescan = button(row,'scan',()=>refresh(true),'scan');
+  const clear = button(row,'clear',()=>{
+    picked.clear();
+    multiple = false;
+    list.hidden = true;
+    preview.setAttribute('aria-expanded','false');
+    preview.querySelector('path').setAttribute('d',paths.down);
+    render();
+  },null,'clear');
+  for (const action of [addTitles,rescan,clear]) action.classList.add('extra');
   const hint = make(panel,'p','help');
   const meta = make(panel,'div','meta');
   const count = make(meta,'b');
@@ -1223,28 +1335,31 @@ function toggleClipper() {
 
   function translate() {
     panel.lang = language.current;
-    brand.textContent = t('Reading Clipper','摘读');
-    panel.setAttribute('aria-label',brand.textContent);
+    panel.setAttribute('aria-label',t('Reading Clipper','摘读'));
+    brand.title = t('Reading Clipper','摘读');
     panel.querySelectorAll('button').forEach(btn => label(btn, btn.dataset.action));
     if (panel.classList.contains('compact')) label(fold,'expand');
     addTitles.title = t('Add the section headings for your selection', '补标题 · 加入所选正文的上级标题');
     rescan.title = t('Find new content and keep your selection', '重新识别新加载的内容，保留已选段落');
-    hint.textContent = t('Click a block or drag across a sentence. Add headings to keep the section titles.',
-      '点击选整段，拖选摘几句。点「补标题」带上章节。');
+    multi.title = t('Shift + click to start selecting multiple items', '按住 Shift 点击，开始多选');
+    scope.title = t('Hover, then press ↑ to expand or ↓ to narrow the selection', '悬停时按 ↑ 扩大范围，按 ↓ 缩小');
+    hint.textContent = t('Click to add or remove. Drag to pick text. Use ↑ ↓ to adjust the scope.',
+      '单击增删，拖选摘句。按 ↑ 扩大范围，按 ↓ 缩小。');
   }
 
   async function switchLanguage() {
     const save = language.set(t('zh-CN', 'en'));
     translate();
     // Only generated labels change. The page and the selection stay intact.
-    scan(false, true);
+    refresh(false);
     try { await save; }
     catch { message(t('Could not save the language for next time.', '未能保存这次语言选择。')); }
   }
 
   const picked = new Set();
-  let blocks = new Map();
-  let hover, busy = false;
+  const marked = new Set();
+  let multiple = false, busy = false;
+  let hover, origin, chain = [], depth = 0;
 
   function selectedRange() {
     const selection = getSelection();
@@ -1254,36 +1369,54 @@ function toggleClipper() {
     return r.cloneRange();
   }
 
-  function scan(reset, languageChanged = false) {
-    const all = collect();
-    blocks = new Map(all.map(b=>[b.el,b]));
-    const previous = [...picked];
-    previous.forEach(b=>b.el?.removeAttribute('data-rc-picked'));
+  // Selecting a container is a single choice. Keep its parts in order so
+  // that each embedded image stays next to the right paragraph on copy.
+  function itemFor(el) {
+    const parts = within(el);
+    if (!parts.length) return;
+    return {el, parts, markdown: plain(parts), images: parts.flatMap(b => b.images)};
+  }
+
+  function selectArticle() {
+    const article = collect().filter(b => b.auto);
+    if (!article.length) {
+      message(t('No article found. Pick a block instead.', '没找到正文，请手动点选。'));
+      return;
+    }
+    multiple = true;
     picked.clear();
-    if (reset) {
-      for (const b of all) if (b.auto) picked.add(b);
-    } else {
-      for (const old of previous) {
-        const current = old.range ? old : blocks.get(old.el);
-        if (languageChanged && old.range && old.images.length) {
-          const images = [];
-          const markdown = fromRange(old.range, images);
-          picked.add({range: old.range, markdown, images});
-        } else if (current) picked.add(current);
+    article.forEach(b => picked.add(b));
+    render();
+  }
+
+  function refresh(announce) {
+    const previous = [...picked];
+    const blocks = previous.some(b => b.el && !b.parts)
+      ? new Map(collect().map(b => [b.el,b])) : null;
+    picked.clear();
+    for (const old of previous) {
+      if (old.range) {
+        const images = [];
+        const markdown = fromRange(old.range, images);
+        if (markdown.trim()) picked.add({range: old.range, markdown, images});
+      } else if (old.el.isConnected) {
+        const next = old.parts ? itemFor(old.el) : blocks.get(old.el);
+        if (next) picked.add(next);
       }
     }
-    render(reset || languageChanged ? '' : t('Rescanned. Click new content to add it.', '已重新识别页面，点击新段落即可加入。'));
+    render(announce ? t('Selection refreshed. Click to add more.', '已重新识别，点选即可加入。') : '');
   }
 
   // Walk the main article once, keeping just the current section's ancestors.
   // Added headings are regular picks so the user can remove any of them.
   function addHeadings() {
-    const ranges = [...picked].filter(b => b.range).map(b => b.range);
+    const selected = [...picked];
     const trail = [];
     const before = picked.size;
-    for (const block of blocks.values()) {
+    for (const block of collect()) {
       if (!block.auto) continue;
-      const included = picked.has(block) || ranges.some(r => r.intersectsNode(block.el));
+      const included = selected.some(b => b.range ? b.range.intersectsNode(block.el)
+        : b.el.contains(block.el) || block.el.contains(b.el));
       const {level} = block;
       if (level) {
         while (trail.length && trail.at(-1).level >= level) trail.pop();
@@ -1310,9 +1443,17 @@ function toggleClipper() {
     status.toggleAttribute('data-notice',!!value);
   }
   function render(note) {
+    panel.classList.toggle('quick',!multiple);
+    brand.textContent = multiple ? t('Reading Clipper','摘读') : t('Click to copy','单击复制');
+    updateScope();
     const selected = ordered();
     const n = selected.reduce((sum,b)=>sum+b.images.length,0);
-    for (const b of blocks.values()) b.el.toggleAttribute('data-rc-picked',picked.has(b));
+    for (const el of marked) el.removeAttribute('data-rc-picked');
+    marked.clear();
+    for (const {el} of selected) if (el) {
+      el.setAttribute('data-rc-picked','');
+      marked.add(el);
+    }
     if (CSS.highlights) {
       const highlight = new Highlight();
       selected.forEach(b=>{ if (b.range) highlight.add(b.range); });
@@ -1325,8 +1466,7 @@ function toggleClipper() {
       ' · ' + number(n) + t(n === 1 ? ' image' : ' images', ' 图');
     label(mixed, n ? 'mixed' : 'copy');
     label(preview, list.hidden ? 'preview' : 'hide');
-    switcher.disabled = busy;
-    clear.disabled = !selected.length;
+    switcher.disabled = select.disabled = multi.disabled = clear.disabled = rescan.disabled = busy;
     addTitles.disabled = text.disabled = mixed.disabled = busy || !selected.length;
     images.disabled = busy || !n;
     sub.hidden = !n;
@@ -1337,29 +1477,49 @@ function toggleClipper() {
       for (const block of selected) {
         const item = make(list,'div','line');
         make(item,'pre','',block.markdown).dir = 'auto';
-        button(item,'remove',()=>{picked.delete(block); render();},'close','icon');
+        button(item,'remove',()=>{picked.delete(block); render();},'close','icon').disabled = busy;
       }
     }
     message(note);
   }
 
-  async function write(mode) {
-    if (busy || !picked.size) return;
+  async function write(mode, quickPick) {
+    if (busy || (!quickPick && !picked.size)) return;
+    const selection = (quickPick ? [quickPick] : ordered()).flatMap(b => b.parts || [b]);
     busy = true;
-    const selection = ordered();
-    render(mode === 'text' ? t('Copying…','正在复制…') : t('Copying… Keep this tab open.', '正在准备内容，请保持当前标签页打开。'));
-    let note;
-    try { note = await copy(selection,mode); }
-    catch { note = t('Copy failed. Keep this tab active and retry, or copy text separately.', '复制失败，请保持本页在前台重试，或单独复制文字。'); }
+    render(t('Copying… Keep this tab open.', '正在复制，请保持当前标签页打开。'));
+    let result;
+    try { result = await copyResult(selection,mode); }
+    catch {
+      result = {complete:false, note:t('Copy failed. Keep this tab active and try again.',
+        '复制失败，请保持本页在前台重试。')};
+    }
     busy = false;
-    if (!signal.aborted) render(note);
+    if (signal.aborted) return;
+    if (quickPick) {
+      if (result.complete) {
+        close();
+        panel.remove();
+        host.dataset.readingClipper = "notice";
+        const toast = make(root,'div','toast',result.note);
+        toast.setAttribute('role','status');
+        host.style.setProperty('pointer-events','none','important');
+        document.documentElement.append(host);
+        setTimeout(()=>host.remove(),2200);
+        return;
+      }
+      // Keep the original selection for a retry, even if only one image failed.
+      multiple = true;
+      picked.add(quickPick);
+    }
+    render(result.note);
   }
 
   function addRange(range) {
     const images = [];
     const markdown = fromRange(range, images);
     if (!markdown.trim()) return false;
-    // Selecting part of an auto-picked paragraph replaces that paragraph.
+    // A passage replaces any overlapping selections.
     for (const b of picked) {
       const overlaps = b.range
         ? range.compareBoundaryPoints(Range.END_TO_START,b.range) < 0 &&
@@ -1367,24 +1527,50 @@ function toggleClipper() {
         : range.intersectsNode(b.el);
       if (overlaps) picked.delete(b);
     }
+    multiple = true;
     picked.add({range, markdown, images});
     getSelection().removeAllRanges();
     render(t('Selection added. You can remove it in Preview.', '已摘取划选文字。可在预览中移除。'));
     return true;
   }
 
-  function targetBlock(event) {
-    if (event.target === host || event.altKey || event.ctrlKey || event.metaKey) return;
-    for (const el of event.composedPath()) {
-      if (el.isContentEditable || el.matches?.('button,input,textarea,select,[role=button]')) return;
-      if (blocks.has(el)) return blocks.get(el);
-    }
+  const names = {
+    article:['Article','文章'], main:['Main','正文'], section:['Section','章节'], p:['Paragraph','段落'],
+    pre:['Code','代码'], img:['Image','图片'], figure:['Figure','图文'], figcaption:['Caption','图注'],
+    a:['Link','链接'], li:['Item','列表项'], ol:['List','列表'], ul:['List','列表'],
+    blockquote:['Quote','引用'], table:['Table','表格']
+  };
+  function updateScope() {
+    const name = hover && (names[hover.localName] ||
+      (hover.matches('h1,h2,h3,h4,h5,h6,[role=heading]') ? ['Heading','标题'] : ['Block','区块']));
+    scopeName.textContent = name ? t(...name) : t('Scope','范围');
   }
   function setHover(el) {
     if (hover === el) return;
     hover?.removeAttribute('data-rc-hover');
     hover = el;
     hover?.setAttribute('data-rc-hover','');
+    updateScope();
+  }
+  function point(el) {
+    origin = el;
+    chain = el && el !== host ? targets(el) : [];
+    depth = 0;
+    setHover(chain[depth]);
+  }
+  function toggle(item) {
+    for (const old of picked) {
+      if (old.el === item.el) {
+        picked.delete(old);
+        render();
+        return;
+      }
+      // A larger selection supersedes a smaller one, and vice versa.
+      if (old.range ? old.range.intersectsNode(item.el)
+          : old.el.contains(item.el) || item.el.contains(old.el)) picked.delete(old);
+    }
+    picked.add(item);
+    render();
   }
   function on(type,handler) {
     window.addEventListener(type,handler,{capture:true,signal});
@@ -1392,7 +1578,7 @@ function toggleClipper() {
   function close() {
     listeners.abort();
     setHover();
-    for (const b of picked) b.el?.removeAttribute('data-rc-picked');
+    for (const el of marked) el.removeAttribute('data-rc-picked');
     CSS.highlights?.delete('reading-clipper-selection');
     document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s=>s!==marks);
     host.remove();
@@ -1400,32 +1586,51 @@ function toggleClipper() {
   }
   globalThis.dismissReadingClipper = close;
   document.documentElement.append(host);
-  on('keydown',e=>{ if (e.key==='Escape') close(); });
-  on('mouseover',e=>setHover(targetBlock(e)?.el));
+  on('keydown',e=>{
+    if (e.key === 'Escape') { close(); return; }
+    if (!hover || busy || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+        e.target.isContentEditable || e.target.matches?.('input,textarea,select')) return;
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    depth = Math.max(0,Math.min(chain.length-1,depth + (e.key === 'ArrowUp' ? 1 : -1)));
+    setHover(chain[depth]);
+  });
+  on('mouseover', e=>point(e.target));
+  // A keyboard launch can start with the pointer already inside a paragraph.
+  on('mousemove', e=>{ if (e.target !== origin) point(e.target); });
+  on('mouseout', e=>{ if (!e.relatedTarget) point(); });
   on('pagehide',close);
   let dragged = false;
-  on('mousedown',()=>{dragged=false;});
+  on('mousedown',e=>{
+    dragged = false;
+    if (e.target !== origin) point(e.target);
+    if (hover && e.shiftKey && e.button === 0 && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
+  });
   on('mouseup',e=>{
-    if (e.button || e.target===host || e.target.isContentEditable || e.ctrlKey || e.metaKey) return;
+    if (busy || e.button || e.target===host || e.target.isContentEditable ||
+        e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
     const range = selectedRange();
     if (range) dragged = addRange(range);
   });
   on('click',e=>{
-    if (e.target===host) return;
-    const b = targetBlock(e);
-    if (!b && !dragged) return;
+    if (e.target===host || e.altKey || e.ctrlKey || e.metaKey || e.button) return;
+    if (e.target !== origin) point(e.target);
+    if (!hover && !dragged) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (dragged) { dragged=false; return; }
-    if (!picked.delete(b)) {
-      for (const other of picked) if (other.range?.intersectsNode(b.el)) picked.delete(other);
-      picked.add(b);
+    if (dragged || busy) { dragged=false; return; }
+    const item = itemFor(hover);
+    if (!item) {
+      message(t('Nothing to copy here. Try another block.', '这里没有可复制的内容，请换一块。'));
+      return;
     }
-    render();
+    if (!multiple && !e.shiftKey) return write('mixed',item);
+    multiple = true;
+    toggle(item);
   });
   translate();
-  scan(!startingRange);
-  if (startingRange && !addRange(startingRange)) scan(true);
+  if (!startingRange || !addRange(startingRange)) render();
 })();
 
 }

@@ -2,11 +2,11 @@
 
 English · [Simplified Chinese](README.zh-CN.md) · [Live demo](https://reading-clipper.pages.dev/#demo) · [Download ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)
 
-Reading Clipper is a Chrome extension for copying web articles into AI chats or notes. Take the whole article or pick a few sentences, a code block and a diagram. Preview the Markdown and paste your picks in their original order.
+Reading Clipper is a Chrome extension for copying web content into AI chats or notes. Copy a passage in one click, or collect sentences, code and diagrams from across the page and preview them in Markdown in their original order.
 
 Free and open source under the [MIT license](LICENSE).
 
-![Selected passages and a diagram beside the Reading Clipper panel in English](docs/clipper-en.png)
+![Only the paragraph under the pointer is outlined, with the quick copy toolbar at the top right](docs/quick-copy-en.png)
 
 ## Language
 
@@ -16,11 +16,11 @@ Click the globe at the top of the panel or website to switch languages. The webs
 
 ## Try it without installing
 
-[Try the interactive sample](https://reading-clipper.pages.dev/#demo) on a phone or computer. Select an image, paragraph or code block, then click **Add headings**.
+[Try the interactive sample](https://reading-clipper.pages.dev/#demo) on a phone or computer. In this simplified demo, click a paragraph to copy it. To collect several items, click **Select multiple** or hold **Shift** while clicking the first item, then release **Shift** and click the rest.
 
 To try the full panel offline, extract the ZIP and open the local [try.html](try.html) file in Chrome. Both languages share this one file in the top-level folder. On first use, your browser's interface language determines the language of both the sample article and the panel. After switching the panel language, reload the demo to read the sample in that language.
 
-1. Click **Clear**. Click the first diagram, then drag across a sentence above it.
+1. Hold **Shift** and click the first diagram. Release **Shift**, then drag across a sentence above the diagram.
 2. Click **Preview**. The sentence comes first, even though you picked the diagram first.
 3. Click **Copy text & images** and wait for copying to finish before switching tabs. Open the bilingual [tests/paste.html](tests/paste.html) locally and press **⌘V** or **Ctrl+V** to check what you copied.
 
@@ -35,19 +35,29 @@ To try the full panel offline, extract the ZIP and open the local [try.html](try
 
 Chrome uses its own interface language for the extension name and description on the Extensions page, regardless of your panel language.
 
-Use **Option+Shift+U** on macOS or **Alt+Shift+U** on Windows and Linux to toggle the panel. Press **Esc** to exit. Change the shortcut at `chrome://extensions/shortcuts`.
+Use **Option+Shift+U** on macOS or **Alt+Shift+U** on Windows and Linux to open or close Reading Clipper. Press **Esc** to exit at any time. Change the shortcut at `chrome://extensions/shortcuts`.
 
 **To update**, extract the latest ZIP and replace the contents of the original `extension` folder with the contents of the new one. Click **Reload** on the extension card at `chrome://extensions/`, then refresh the article.
 
 ## Choose what to keep
 
-If you highlight text before opening the panel, Reading Clipper starts with that selection. Otherwise it selects the main article.
+**Quick copy.** Reading Clipper opens with a small floating toolbar and nothing selected by default. Hover over a passage, code block or image. A separate outline shows what a click would copy. Press **↑** to expand the outline one level or **↓** to shrink it. Click to copy and exit automatically. If the area includes images, Reading Clipper tries to copy them with the text.
 
-- Click a paragraph, code block or image to add or remove it. Green marks whole blocks. Drag over a sentence to replace a selected paragraph with just that excerpt, highlighted in yellow.
+**Multiple selections.** Hold **Shift** and click the first item, then release **Shift**. You can also click **Select multiple** before you start. Both open the full panel. Dragging across text or opening Reading Clipper with text already highlighted also opens the full panel with that text selected.
+
+- Click items on the page to add or remove them. Green marks whole blocks. Drag over a sentence to replace a selected paragraph with just that excerpt, highlighted in yellow.
 - Drag across headings, paragraphs and code to keep the selected text in Markdown. Heading levels, code fences and indentation survive the selection. An explicit language tag such as `language-python` is retained.
 - Click **Add headings** to include the headings leading to each selected passage in the main article. You can remove them individually.
-- Use **Select article** to start over with the main text. Use **Rescan** after more paragraphs or comments load.
+- Click **Select article** to automatically select the main text. Use **Rescan** after more paragraphs or comments load.
 - Open **Preview** to review links, tables and code in Markdown. Click **×** beside an entry to remove it.
+- Click **Clear** to remove all selections and return to quick copy.
+
+<details>
+<summary>See the preview for multiple selections</summary>
+
+![Selected passages and a diagram beside the Reading Clipper panel in English](docs/clipper-en.png)
+
+</details>
 
 ## Paste text and images
 
@@ -59,7 +69,7 @@ The receiving app chooses which clipboard formats to use. **Check the text and a
 | Text & image links | Markdown with available image URLs. Embedded images may have only a description. |
 | Images only | One PNG containing the selected images. |
 
-If only text appears, click **Images only** and paste again. If only the image appears, use **Text & image links** to add the text. With no images selected, the main button reads **Copy text**.
+If an image fails to copy, the panel keeps your selection for a retry. If anything is missing after a successful one-click copy, reopen Reading Clipper and use **Select multiple** to pick the content again. If only text appears, click **Images only** and paste again. If only the image appears, use **Text & image links** to add the text. With no images selected, the main button reads **Copy text**.
 
 Reading Clipper tries to copy up to 12 images in page order. Time and pixel limits can reduce that number. Try smaller batches if images are missing. Large images may shrink, so copy detailed diagrams individually.
 

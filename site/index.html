@@ -9,10 +9,10 @@
   <link rel="icon" href="assets/icon.png">
   <link rel="preload" href="assets/newsreader.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=0.3.0">
-  <script defer src="language.js?v=0.3.0"></script>
-  <script defer src="copy.js?v=0.3.0"></script>
-  <script defer src="demo.js?v=0.3.0"></script>
+  <link rel="stylesheet" href="style.css?v=0.4.0">
+  <script defer src="language.js?v=0.4.0"></script>
+  <script defer src="copy.js?v=0.4.0"></script>
+  <script defer src="demo.js?v=0.4.0"></script>
 </head>
 <body id="top">
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -42,7 +42,7 @@
     <section class="hero">
       <div class="intro">
         <h1><span data-zh="摘读">Reading</span> <em data-zh="Reading Clipper">Clipper</em><span class="period">.</span></h1>
-        <p data-zh="挑几段文字、一张图或一段代码，按原文顺序复制，和 AI 一起读。">Pick the paragraphs, images, and code you want to read with AI. Copy them in page order, all at once.</p>
+        <p data-zh="鼠标指到哪儿，点一下就能复制那里的图文。也可以选几段文字、图片和代码，按原文顺序复制，和 AI 一起读。">Hover over a passage or image and click to copy it. Or pick several passages, images, and code blocks to share with AI in page order.</p>
         <div class="actions">
           <a class="btn primary" href="#demo"><span data-zh="试一试">Try the demo</span><svg aria-hidden="true"><use href="#down"/></svg></a>
           <a class="btn" href="#install" data-zh="本地安装">Install locally</a>
@@ -56,7 +56,7 @@
       <div class="section-head">
         <div>
           <h2 data-zh="试着摘一段">Try a clip</h2>
-          <p data-zh="点击图片、段落或代码来选择，再点一次取消。无需安装。">Click any image, paragraph, or code block to add or remove it. No install needed.</p>
+          <p data-zh="点一下就能复制一块内容。想一起复制几块？按住 Shift 点第一块，或先点「多选」。">Click any block to copy it. To combine several blocks, Shift-click the first one or choose “Select multiple”.</p>
         </div>
         <button class="quiet" id="restart"><svg aria-hidden="true"><use href="#reset"/></svg><span data-zh="重置">Reset</span></button>
       </div>
@@ -64,15 +64,16 @@
         <div class="window">
           <div class="bar">
             <span class="dots" aria-hidden="true"></span>
-            <span data-zh="示例文章">Sample article</span>
+            <span id="demo-hint">Sample article</span>
+            <button class="btn" id="multiple" aria-pressed="false" data-zh="多选">Select multiple</button>
           </div>
           <div class="spread">
             <article>
               <h3><button class="pick" id="heading" aria-pressed="false" data-zh="为什么远山看起来是蓝色的？">Why do distant mountains look blue?</button></h3>
-              <button class="pick picture" aria-pressed="true" id="figure">
+              <button class="pick picture" aria-pressed="false" id="figure">
                 <img src="assets/mountains.webp" width="1392" height="464" alt="Blue ridges beyond a forest lake at sunset">
               </button>
-              <p><button class="pick" id="passage" aria-pressed="true" data-zh="山越远，你和山之间的空气就越多。空气把蓝色的阳光散射到你眼中，给远处的树林蒙上一层淡蓝色。">The farther away a ridge is, the more air lies between you and the trees. That air scatters blue sunlight toward your eyes, lending the distant forest a blue tint.</button></p>
+              <p><button class="pick" id="passage" aria-pressed="false" data-zh="山越远，你和山之间的空气就越多。空气把蓝色的阳光散射到你眼中，给远处的树林蒙上一层淡蓝色。">The farther away a ridge is, the more air lies between you and the trees. That air scatters blue sunlight toward your eyes, lending the distant forest a blue tint.</button></p>
               <p><button class="pick" aria-pressed="false" data-zh="画家把这种现象叫作空气透视。画风景时，可以让远处的山脊逐渐接近天空的颜色。">Painters call this aerial perspective. To draw a landscape, blend each ridge a little closer to the color of the sky.</button></p>
               <button class="pick snippet" id="snippet" aria-pressed="false"><code><b>const</b> ridge = mix(forest, sky, haze);</code></button>
             </article>
@@ -84,17 +85,17 @@
               </div>
               <div class="summary">
                 <span id="count" aria-live="polite"></span>
-                <button class="quiet" id="add-title" data-zh="补标题">Add headings</button>
-                <button class="quiet" id="all"></button>
+                <button class="quiet" id="add-title" hidden data-zh="补标题">Add headings</button>
+                <button class="quiet" id="clear" hidden data-zh="清空">Clear</button>
               </div>
               <ol id="preview"></ol>
-              <div class="panel-actions">
+              <div class="panel-actions" hidden>
                 <button class="btn primary" id="copy-clip"><svg aria-hidden="true"><use href="#copy"/></svg><span></span></button>
                 <button class="quiet" id="copy-text" data-zh="只复制文字">Copy as text</button>
-                <p role="status" id="result"></p>
               </div>
             </aside>
           </div>
+          <p role="status" id="result"></p>
         </div>
       </div>
       <noscript>Enable JavaScript to try clipping.</noscript>
@@ -121,12 +122,20 @@
       <h2 data-zh="常见问题">Questions</h2>
       <div class="questions">
         <details>
+          <summary data-zh="装好扩展后，怎么调整复制范围？">How do I adjust what the extension copies?</summary>
+          <p data-zh="摘读默认不选中任何内容。把鼠标移到想摘的地方，边框会显示复制范围。按 ↑ 逐级扩大范围，按 ↓ 逐级缩小。单击即可复制框内的图文，复制成功后摘读自动退出。随时按 Esc 也能退出。这里的试读只演示固定内容块，复制后可以继续试。">By default, the extension starts with nothing selected. Hover to see what you’ll copy. Press ↑ to expand the outline one level at a time or ↓ to shrink it. Click to copy the text and images inside. The extension exits after a successful copy. Press Esc to exit at any time. The demo uses fixed blocks and stays open so you can try again.</p>
+        </details>
+        <details>
+          <summary data-zh="怎么一起复制好几处内容？">How do I copy several parts of a page together?</summary>
+          <p data-zh="按住 Shift 点击第一处，进入多选后就可以松开 Shift。接下来点一下选中，再点一下取消。预览里会按原文顺序排列选中的内容，确认后一起复制。">Shift-click the first block to start selecting multiple items. Release Shift, then click other blocks to add them or click a selected block to remove it. Review the items in page order and copy them together.</p>
+        </details>
+        <details>
           <summary data-zh="只摘了几句话，怎么保留章节标题？">How can I keep the section headings?</summary>
-          <p data-zh="选好正文后点「补标题」，摘读会把所属的文章标题和各级小标题排在摘录前面。你可以在预览里删掉多余的标题。复制时，标题层级用 #、## 等标记，代码块保留换行和缩进。">Pick a passage and click “Add headings”. Reading Clipper adds the article and section headings that lead to it. Remove any you don’t need in Preview. The copied Markdown uses # and ## for heading levels and keeps line breaks and indentation in code blocks.</p>
+          <p data-zh="在扩展里多选正文后点「补标题」，摘读会把所属的文章标题和各级小标题排在摘录前面。你可以在预览里删掉多余的标题。复制时，标题层级用 #、## 等标记，代码块保留换行和缩进。">In the extension, Shift-click a passage and choose “Add headings”. Reading Clipper adds the article and section headings that lead to it. Remove any you don’t need in Preview. The copied Markdown uses # and ## for heading levels and keeps line breaks and indentation in code blocks.</p>
         </details>
         <details>
           <summary data-zh="能只选一句话吗？">Can I clip just one sentence?</summary>
-          <p data-zh="可以。先划选文字再打开插件，或者在已选段落里划出想要的那句话。点「预览」就能检查顺序、链接和代码格式。">Yes. Highlight a sentence before opening the extension, or drag across a selected paragraph to keep just those words. Preview your selection to check the order, links, and code formatting.</p>
+          <p data-zh="可以。打开扩展后拖选一句话，或先选中文字再打开扩展，都会打开多选面板。可点「预览」检查文字，也可以继续点选其他内容。">Yes. Drag across a sentence while the extension is active, or highlight text before opening it. Click “Preview” to check your selection, or click other items to add them.</p>
         </details>
         <details>
           <summary data-zh="为什么粘贴后只有文字或只有图片？">Why did only the text or the image paste?</summary>
@@ -138,7 +147,7 @@
         </details>
         <details>
           <summary data-zh="摘读会把文章发给谁？">Where does my selection go?</summary>
-          <p data-zh="选区保存在当前页面里，点击复制才写入剪贴板。摘读不会上传文章或替你发送消息。复制图片时，浏览器有时需要从原地址重新读取图片。分享前请留意链接里有没有私密信息。">Your selection stays on the page until you copy it to your clipboard. Reading Clipper never uploads the article or sends a message. Your browser may fetch an image again from its original address. Review private links before sharing.</p>
+          <p data-zh="单击内容会直接写入剪贴板。多选时，选区保存在当前页面里，点「复制」才写入剪贴板。摘读不会上传文章或替你发送消息。复制图片时，浏览器有时需要从原地址重新读取图片。分享前请留意链接里有没有私密信息。">A single click copies a block to your clipboard. When you select multiple items, they stay on the page until you copy them. Reading Clipper never uploads the article or sends a message. Your browser may fetch an image again from its original address. Review private links before sharing.</p>
         </details>
         <details>
           <summary data-zh="快捷键是什么？">Is there a keyboard shortcut?</summary>
