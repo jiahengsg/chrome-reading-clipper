@@ -39,7 +39,7 @@
 
 Chrome 扩展程序页面上的名称和描述由 Chrome 自身的界面语言决定，不受面板语言影响。
 
-在 macOS 上按 **Option+Shift+U**，在 Windows 和 Linux 上按 **Alt+Shift+U**，都可以打开或关闭摘读。随时按 **Esc** 即可退出。要改快捷键，打开 `chrome://extensions/shortcuts`。
+默认快捷键是 macOS 上的 **Option+Shift+U**，或 Windows 和 Linux 上的 **Alt+Shift+U**。按键没反应时，先点工具栏里的摘读图标打开面板。到 `chrome://extensions/shortcuts` 可查看或设置快捷键。按 **Esc** 退出。
 
 **更新时**，解压最新的 ZIP，用新版 `extension` 文件夹里的内容替换原文件夹里的内容。打开 `chrome://extensions/`，在摘读卡片上点「重新加载」，最后刷新文章页。
 

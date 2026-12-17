@@ -39,7 +39,7 @@ For the offline sample and paste test, [download the source code](https://github
 
 Chrome uses its own interface language for the extension name and description on the Extensions page, regardless of your panel language.
 
-Use **Option+Shift+U** on macOS or **Alt+Shift+U** on Windows and Linux to open or close Reading Clipper. Press **Esc** to exit at any time. Change the shortcut at `chrome://extensions/shortcuts`.
+The default shortcut is **Option+Shift+U** on macOS or **Alt+Shift+U** on Windows and Linux. If nothing happens, click the toolbar icon to open Reading Clipper. Check or assign a shortcut at `chrome://extensions/shortcuts`. Press **Esc** to exit.
 
 **To update**, extract the latest ZIP and replace the contents of the original `extension` folder with the contents of the new one. Click **Reload** on the extension card at `chrome://extensions/`, then refresh the article.
 
