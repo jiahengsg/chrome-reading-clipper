@@ -1,6 +1,6 @@
 # Reading Clipper
 
-English · [Simplified Chinese](README.zh-CN.md) · [Live demo](https://reading-clipper.pages.dev/#demo) · [Download ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)
+English · [Simplified Chinese](README.zh-CN.md) · [Live demo](https://reading-clipper.pages.dev/#demo) · [Download ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip) · [Changelog](CHANGELOG.md#english)
 
 Reading Clipper is a Chrome extension for copying web content into AI chats or notes. Copy a passage in one click, or collect sentences, code and diagrams from across the page and preview them in Markdown in their original order.
 
@@ -15,6 +15,8 @@ If your browser's interface is in Simplified Chinese, Reading Clipper opens in S
 Click the globe at the top of the panel or website to switch languages. The website, offline demo and extension each save your preference on this device. Switching the interface language leaves the original text you selected unchanged.
 
 ## Try it without installing
+
+[Watch the 19-second demo](https://reading-clipper.pages.dev/#film) to see how to select a whole article and paste it into ChatGPT.
 
 [Try Reading Clipper online](https://reading-clipper.pages.dev/#demo). The demo uses the extension’s panel and the same code for selecting and copying content. You can only select content within the sample article.
 

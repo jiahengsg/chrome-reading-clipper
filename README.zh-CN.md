@@ -1,6 +1,6 @@
 # Reading Clipper · 摘读
 
-[英文版](README.md) · 简体中文 · [在线试读](https://reading-clipper.pages.dev/#demo) · [下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip)
+[英文版](README.md) · 简体中文 · [在线试读](https://reading-clipper.pages.dev/#demo) · [下载 ZIP](https://github.com/jiahengsg/chrome-reading-clipper/releases/latest/download/reading-clipper.zip) · [更新日志](CHANGELOG.md#简体中文)
 
 摘读是一款 Chrome 扩展，方便你把网页内容摘下来，贴到 AI 对话框或笔记里。你可以单击复制一段内容，也可以从不同位置挑出几句话、一段代码和一张配图，按原文顺序预览 Markdown 后再复制。
 
@@ -15,6 +15,8 @@
 官网、离线试读和扩展会在本机分别记住你的语言选择，互不影响。
 
 ## 免安装试用
+
+[看 19 秒演示](https://reading-clipper.pages.dev/#film)，了解怎么选中整篇文章并粘贴到 ChatGPT。
 
 [在线试读](https://reading-clipper.pages.dev/#demo)用的是扩展原有的面板，选择和复制也用同一套代码。试读时只能选取样文里的内容。
 
