@@ -59,6 +59,25 @@
     copied(note) { $('#result').textContent = note; }
   };
 
+  const video = $('#film video');
+  const watch = $('#watch');
+  watch.onclick = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    video.src = watch.href;
+    video.controls = true;
+    watch.hidden = true;
+    video.textTracks[0].mode = t('showing', 'disabled');
+    video.play().catch(() => {}); // Native controls stay available if playback needs another tap.
+    video.focus({preventScroll: true});
+    const rect = video.getBoundingClientRect();
+    if (rect.top < 80 || rect.bottom > innerHeight) video.scrollIntoView({block: 'center'});
+  };
+  // Exiting full screen should leave the sample clipper open.
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.fullscreenElement === video) event.stopImmediatePropagation();
+  }, true);
+
   function restart() {
     globalThis.dismissReadingClipper?.();
     $('#result').textContent = '';
@@ -93,7 +112,10 @@
     labels.filter(label => !sample.contains(label)).forEach(localize);
     // Replacing text nodes would destroy a highlighted sentence.
     if (!hasPicks && sample.lang !== ReadingLanguage.current) localizeSample();
-    labelButton($('#language'), t('Switch to Simplified Chinese', 'English · 切换为英文'));
+    $('#language span').lang = t('zh-CN', 'en');
+    labelButton($('#language'), t('简体中文 · Switch to Simplified Chinese', 'English · 切换为英文'));
+    labelButton(watch, t('Play 19-second demo', '播放 19 秒演示') + ' · ' + $('#film-title').textContent);
+    if (video.src) video.textTracks[0].mode = t('showing', 'disabled');
     labelButton($('.address'), t('Copy chrome://extensions/', '复制 chrome://extensions/'));
     $('#address-note').textContent = $('#result').textContent = '';
   }
